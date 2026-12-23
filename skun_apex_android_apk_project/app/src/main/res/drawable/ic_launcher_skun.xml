@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dark cockpit background -->
+    <path android:fillColor="#070c17" android:pathData="M0,0h108v108h-108z"/>
+    <!-- Left & Right Black Foam Wheels + Red Rims -->
+    <path android:fillColor="#1a1f28" android:pathData="M14,52h12v34h-12z"/>
+    <path android:fillColor="#e53928" android:pathData="M17,58h6v22h-6z"/>
+    <path android:fillColor="#1a1f28" android:pathData="M82,52h12v34h-12z"/>
+    <path android:fillColor="#e53928" android:pathData="M85,58h6v22h-6z"/>
+    <!-- Matte-black chassis with bottom arch -->
+    <path android:fillColor="#252a34"
+        android:pathData="M26,20 L82,20 L82,84 L74,84 C70,66 38,66 34,84 L26,84 Z"/>
+    <!-- Royal blue OLED bezel -->
+    <path android:fillColor="#2458ea" android:pathData="M36,30h36v28h-36z"/>
+    <!-- Dark OLED screen -->
+    <path android:fillColor="#070e18" android:pathData="M41,35h26v18h-26z"/>
+    <!-- Glowing white connected APEX eyes -->
+    <path android:fillColor="#f5fcff" android:pathData="M44,41h9v7h-9z"/>
+    <path android:fillColor="#f5fcff" android:pathData="M55,41h9v7h-9z"/>
+    <path android:fillColor="#f5fcff" android:pathData="M52,43h4v3h-4z"/>
+</vector>

@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#070c17" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>SKUN BOT — LQR Studio Pro v2.5.1 (APEX 3D)</title>
+<style>
+  :root {
+    --bg: #070c17;
+    --bg2: #0c1324;
+    --panel: rgba(16, 25, 44, 0.88);
+    --panel-solid: #10192c;
+    --panel2: #15213a;
+    --border: rgba(74, 114, 184, 0.28);
+    --border-bright: rgba(0, 229, 255, 0.55);
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0, 229, 255, 0.14);
+    --green: #00e676;
+    --green-dim: rgba(0, 230, 118, 0.14);
+    --amber: #ffca28;
+    --amber-dim: rgba(255, 202, 40, 0.14);
+    --purple: #b388ff;
+    --red: #ff3b5c;
+    --red-dim: rgba(255, 59, 92, 0.16);
+    --text: #eaf2ff;
+    --muted: #7f94ba;
+    --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(0, 229, 255, 0.08), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(179, 136, 255, 0.08), transparent 40%),
+      linear-gradient(180deg, #070c17 0%, #0a1020 100%);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* Custom thin scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #080e1b; }
+  ::-webkit-scrollbar-thumb { background: #24365a; border-radius: 3px; }
+
+  /* ==================== TOP HEADER ==================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(11, 18, 33, 0.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .brand-wrap { display: flex; align-items: baseline; gap: 8px; }
+  .brand-icon { color: var(--amber); font-size: 18px; filter: drop-shadow(0 0 6px rgba(255,202,40,0.6)); }
+  .brand-title {
+    font-size: 18px; font-weight: 900; letter-spacing: 0.8px;
+    background: linear-gradient(90deg, #00e5ff 0%, #6cf5ff 60%, #b388ff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-ver { font-size: 11px; font-family: var(--mono); color: var(--muted); font-weight: 600; }
+
+  .bat-box {
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 280px; padding: 6px 12px; border-radius: 10px;
+    background: rgba(16, 27, 48, 0.9); border: 1px solid var(--border);
+  }
+  .bat-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 11.5px; font-family: var(--mono);
+  }
+  .bat-main { font-weight: 800; color: var(--green); }
+  .bat-main.low { color: var(--red); }
+  .bat-cells { color: var(--muted); font-size: 10.5px; }
+  .bat-bar-bg { width: 100%; height: 5px; border-radius: 99px; background: #192642; overflow: hidden; }
+  .bat-bar-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #00c853, #00e5ff);
+    transition: width 0.35s ease;
+  }
+  .bat-bar-fill.low { background: linear-gradient(90deg, #ff1744, #ff6e40); }
+
+  /* ==================== STATUS RIBBON ==================== */
+  .ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(13, 21, 38, 0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .ribbon-pills {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 7px;
+    background: rgba(21, 33, 58, 0.9); border: 1px solid var(--border);
+    font-size: 11px; font-family: var(--mono); color: var(--muted); white-space: nowrap;
+  }
+  .pill b { color: var(--text); font-weight: 700; }
+  .pill.ok { border-color: rgba(0, 230, 118, 0.45); background: rgba(0, 230, 118, 0.08); color: var(--green); }
+  .pill.ok b { color: var(--green); }
+  .pill.cyan { border-color: rgba(0, 229, 255, 0.4); background: rgba(0, 229, 255, 0.08); color: var(--cyan); }
+  .pill.cyan b { color: var(--cyan); }
+  .pill.warn { border-color: rgba(255, 202, 40, 0.45); background: rgba(255, 202, 40, 0.09); color: var(--amber); }
+  .pill.err { border-color: rgba(255, 59, 92, 0.48); background: rgba(255, 59, 92, 0.1); color: var(--red); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  .ribbon-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn-top {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px;
+    background: var(--panel2); color: var(--text); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.3px; cursor: pointer; transition: 0.15s;
+  }
+  .btn-top:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-top.primary {
+    background: linear-gradient(135deg, #00c8ff, #0091ea); color: #041320; border-color: transparent;
+  }
+  .btn-top.primary:hover { filter: brightness(1.1); color: #041320; }
+  .btn-top.danger { background: rgba(255,59,92,0.18); border-color: rgba(255,59,92,0.6); color: #ff7088; }
+  .btn-top.demo-on { background: rgba(179,136,255,0.2); border-color: var(--purple); color: #dfd0ff; }
+
+  /* ==================== MAIN COCKPIT GRID ==================== */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 12px 14px 16px;
+  }
+
+  .cockpit {
+    display: grid;
+    grid-template-columns: 1.04fr 1.06fr 1.0fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  /* Single-tab focus modes */
+  body.mode-lqr .col-left, body.mode-lqr .col-center { display: none; }
+  body.mode-lqr .cockpit { grid-template-columns: 1fr 1fr; }
+  body.mode-lqr .col-left { display: flex; }
+  body.mode-lqr #cardHud, body.mode-lqr #cardHealth { display: none; }
+  body.mode-lqr #cardOled, body.mode-lqr #cardPolarity { display: none; }
+
+  body.mode-oled .col-left, body.mode-oled .col-center { display: none; }
+  body.mode-oled .cockpit { grid-template-columns: 1fr 1fr; }
+  body.mode-oled .col-left { display: flex; }
+  body.mode-oled #cardScope, body.mode-oled #cardHealth { display: none; }
+  body.mode-oled #cardLqr, body.mode-oled #cardPolarity { display: none; }
+
+  body.mode-settings .cockpit { display: none; }
+  #settingsPanel { display: none; }
+  body.mode-settings #settingsPanel { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; }
+
+  @media (max-width: 1120px) {
+    .cockpit { grid-template-columns: 1fr 1fr; }
+    .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    .topbar { padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+    .brand-title { font-size: 14.5px; }
+    .brand-ver { display: none; }
+    .bat-box { min-width: 152px; padding: 5px 9px; }
+    .bat-cells { display: none; }
+    .ribbon { padding: 7px 10px; }
+    .ribbon-pills { gap: 5px; }
+    .pill { font-size: 10px; padding: 3px 7px; }
+    .btn-top { padding: 7px 10px; font-size: 11px; }
+    main { padding: 9px 9px 14px; }
+    .cockpit { grid-template-columns: 1fr; }
+    /* Trên điện thoại: ưu tiên hiện 3D HUD & Joystick trước cho dễ lái */
+    .col-left { order: 1; }
+    .col-center { order: 2; }
+    .col-right { order: 3; grid-column: auto; display: flex; }
+    #robot3dCanvas { height: 210px; }
+    .radar-box { width: 256px; height: 256px; }
+    .btn-mode, .btn-macro, .btn-lqr, .btn-preset { min-height: 40px; touch-action: manipulation; }
+    .btn-estop { min-height: 48px; }
+    .nav-tab { font-size: 11px; padding: 10px 4px; }
+    footer { padding-bottom: env(safe-area-inset-bottom); }
+    .footer-stats { font-size: 9.5px; gap: 8px; }
+    body.mode-lqr .cockpit, body.mode-oled .cockpit, body.mode-settings #settingsPanel { grid-template-columns: 1fr; }
+  }
+
+  /* ==================== PANEL CARDS ==================== */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.45), transparent);
+    pointer-events: none;
+  }
+  .card-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px;
+    color: #b7c8e8; text-transform: uppercase;
+  }
+  .card-tag {
+    font-size: 10.5px; font-family: var(--mono); color: var(--cyan);
+    padding: 2px 7px; border-radius: 99px; background: var(--cyan-dim); border: 1px solid rgba(0,229,255,0.28);
+  }
+
+  /* ==================== 3D ROBOT HUD + GAUGES ==================== */
+  .robot3d-wrap { position: relative; }
+  #robot3dCanvas {
+    width: 100%; height: 224px; display: block;
+    border-radius: 10px;
+    background: radial-gradient(circle at 50% 42%, #182744 0%, #0b1324 72%, #070d19 100%);
+    border: 1px solid rgba(74, 114, 184, 0.26);
+    cursor: grab;
+    touch-action: none;
+  }
+  #robot3dCanvas:active { cursor: grabbing; }
+  .orbit-hint {
+    position: absolute; bottom: 7px; right: 9px;
+    font-size: 9.5px; font-family: var(--mono); color: rgba(160, 188, 232, 0.65);
+    pointer-events: none;
+    background: rgba(7, 13, 25, 0.55); padding: 2px 6px; border-radius: 5px;
+  }
+  .gauge-strip {
+    display: grid;
+    grid-template-columns: 1fr 92px;
+    gap: 10px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  #speedGaugeCanvas {
+    width: 100%; height: 112px; display: block;
+  }
+  .accel-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 6px; border-radius: 10px; background: rgba(11, 18, 34, 0.72); border: 1px solid var(--border);
+  }
+  .accel-track {
+    width: 16px; height: 74px; border-radius: 8px; background: #14213b;
+    position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);
+  }
+  .accel-fill {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+    background: linear-gradient(180deg, #00e5ff, #00e676);
+    box-shadow: 0 0 12px rgba(0, 230, 118, 0.5);
+    transition: height 0.08s linear;
+  }
+  .accel-val { font-size: 10.5px; font-family: var(--mono); font-weight: 700; color: var(--text); text-align: center; }
+  .badge-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+  }
+  .status-chip {
+    text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+    padding: 5px 4px; border-radius: 6px; font-family: var(--mono);
+    background: rgba(20, 32, 56, 0.85); border: 1px solid var(--border); color: var(--muted);
+  }
+  .status-chip.green { color: var(--green); border-color: rgba(0,230,118,0.45); background: rgba(0,230,118,0.1); }
+  .status-chip.cyan  { color: var(--cyan);  border-color: rgba(0,229,255,0.45); background: rgba(0,229,255,0.1); }
+  .status-chip.amber { color: var(--amber); border-color: rgba(255,202,40,0.45); background: rgba(255,202,40,0.1); }
+  .status-chip.red   { color: var(--red);   border-color: rgba(255,59,92,0.5);  background: rgba(255,59,92,0.12); }
+
+  /* ==================== OSCILLOSCOPE ==================== */
+  #scopeCanvas {
+    width: 100%; height: 132px; display: block;
+    border-radius: 10px; background: #09101f; border: 1px solid rgba(74, 114, 184, 0.25);
+  }
+  .scope-legend {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 8px;
+    margin-top: 8px; font-size: 11px; font-family: var(--mono);
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .leg-item b { color: var(--text); }
+  .scope-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 9px; flex-wrap: wrap;
+  }
+  .scope-select {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 4px 8px; font-size: 11px; font-family: var(--mono); outline: none;
+  }
+  .btn-mini {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-mini:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-mini.active { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+
+  /* ==================== HEALTH DIAGNOSTICS ==================== */
+  .health-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .health-cell {
+    background: rgba(11, 18, 34, 0.78); border: 1px solid rgba(74,114,184,0.2);
+    border-radius: 9px; padding: 8px 9px;
+  }
+  .health-lbl { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .health-val { font-size: 13.5px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+  .health-val.cyan { color: var(--cyan); }
+  .health-val.green { color: var(--green); }
+
+  /* ==================== CENTER: RADAR JOYSTICK ==================== */
+  .joy-wrap { display: flex; flex-direction: column; align-items: center; }
+  .radar-box {
+    position: relative; width: 280px; height: 280px;
+    touch-action: none; cursor: grab;
+  }
+  .radar-box:active { cursor: grabbing; }
+  #radarCanvas { width: 100%; height: 100%; display: block; }
+  .drive-readout {
+    width: 100%; text-align: center; margin-top: 8px; padding: 6px 10px;
+    border-radius: 8px; background: rgba(10, 17, 32, 0.85); border: 1px solid var(--border);
+    font-size: 11.5px; font-family: var(--mono); font-weight: 700; color: var(--cyan);
+  }
+  .mode-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; width: 100%; margin-top: 10px;
+  }
+  .btn-mode {
+    padding: 8px 8px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel2); color: #b7c8e8; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn-mode:hover { border-color: rgba(0,229,255,0.45); }
+  .btn-mode.active {
+    border-color: var(--cyan); color: #fff;
+    background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(0,145,234,0.2));
+    box-shadow: 0 0 14px rgba(0,229,255,0.2);
+  }
+  .btn-mode.drift.active {
+    border-color: var(--amber); background: rgba(255, 202, 40, 0.18); color: var(--amber);
+    box-shadow: 0 0 14px rgba(255,202,40,0.2);
+  }
+
+  .btn-estop {
+    width: 100%; margin-top: 10px; padding: 13px 10px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, #ff3b5c, #e51c48);
+    color: #fff; font-size: 13.5px; font-weight: 900; letter-spacing: 0.6px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(255, 59, 92, 0.35); transition: 0.15s;
+  }
+  .btn-estop:hover { filter: brightness(1.08); }
+  .btn-estop.off {
+    background: linear-gradient(135deg, #00c853, #00b0ff);
+    color: #041520; box-shadow: 0 6px 20px rgba(0, 230, 118, 0.3);
+  }
+  .btn-park {
+    width: 100%; margin-top: 7px; padding: 9px 10px; border-radius: 10px;
+    background: rgba(255, 202, 40, 0.1); border: 1px solid rgba(255, 202, 40, 0.45);
+    color: var(--amber); font-size: 12px; font-weight: 800; letter-spacing: 0.5px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn-park.locked {
+    background: rgba(255, 202, 40, 0.25); box-shadow: 0 0 14px rgba(255, 202, 40, 0.25);
+  }
+
+  /* ==================== MACROS ==================== */
+  .macro-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+  }
+  .btn-macro {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 8px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: 0.14s;
+  }
+  .btn-macro:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-macro.running { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+  .btn-macro.stop { border-color: rgba(255,59,92,0.55); background: rgba(255,59,92,0.12); color: #ff7088; }
+
+  /* ==================== RIGHT: LQR TUNING ==================== */
+  .preset-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px;
+  }
+  .btn-preset {
+    padding: 7px 6px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); font-size: 11px; font-weight: 800;
+    cursor: pointer; transition: 0.14s;
+  }
+  .btn-preset:hover { border-color: var(--cyan); }
+  .btn-preset.active { border-color: var(--cyan); background: rgba(0,229,255,0.14); color: var(--cyan); }
+
+  .slider-row { padding: 6px 0; border-bottom: 1px solid rgba(74, 114, 184, 0.15); }
+  .slider-row:last-child { border-bottom: none; }
+  .slider-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .s-name { font-size: 12px; font-weight: 700; color: #dbe7ff; }
+  .s-ctrl { display: flex; align-items: center; gap: 4px; }
+  .btn-pm {
+    width: 24px; height: 22px; border-radius: 6px; border: 1px solid var(--border);
+    background: #172542; color: var(--text); font-size: 14px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-pm:hover { border-color: var(--cyan); color: var(--cyan); }
+  .s-val {
+    min-width: 54px; text-align: center; font-family: var(--mono); font-size: 12px; font-weight: 800;
+    padding: 2px 5px; border-radius: 6px; background: #0a1222; border: 1px solid var(--border);
+  }
+  .s-bar { display: flex; align-items: center; gap: 8px; }
+  .s-bar input[type=range] {
+    flex: 1; height: 5px; accent-color: var(--cyan); cursor: pointer;
+  }
+  .s-pct { width: 38px; text-align: right; font-size: 10.5px; font-family: var(--mono); color: var(--muted); }
+
+  .lqr-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px;
+  }
+  .btn-lqr {
+    padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); font-size: 11px; font-weight: 800;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn-lqr:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-lqr.save { border-color: rgba(0,230,118,0.55); background: rgba(0,230,118,0.14); color: var(--green); }
+  .btn-lqr.reset { border-color: rgba(255,59,92,0.5); background: rgba(255,59,92,0.1); color: #ff7088; }
+
+  /* ==================== OLED EXPRESSIONS ==================== */
+  .oled-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .btn-face {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 9px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn-face span.ico { font-size: 20px; line-height: 1.1; }
+  .btn-face:hover { border-color: rgba(0,229,255,0.45); color: var(--text); }
+  .btn-face.active {
+    border-color: var(--cyan); background: rgba(0,229,255,0.16); color: #fff;
+    box-shadow: 0 0 14px rgba(0,229,255,0.22);
+  }
+
+  /* ==================== HARDWARE POLARITY SWITCHES ==================== */
+  .pol-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 2px; border-bottom: 1px solid rgba(74, 114, 184, 0.14);
+    font-size: 12px; font-weight: 600; color: #cfe0ff;
+  }
+  .pol-row:last-child { border-bottom: none; }
+  .switch {
+    position: relative; width: 42px; height: 22px; display: inline-block; cursor: pointer;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute; inset: 0; border-radius: 99px;
+    background: #1c2c4e; border: 1px solid var(--border); transition: 0.2s;
+  }
+  .slider-sw::before {
+    content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px;
+    border-radius: 50%; background: #8fa6cf; transition: 0.2s;
+  }
+  .switch input:checked + .slider-sw {
+    background: rgba(0, 229, 255, 0.28); border-color: var(--cyan);
+  }
+  .switch input:checked + .slider-sw::before {
+    transform: translateX(20px); background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* ==================== SETTINGS / BLE CONSOLE ==================== */
+  .console-box {
+    height: 280px; overflow-y: auto; padding: 10px; border-radius: 10px;
+    background: #070d19; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: #9ec0f5;
+  }
+  .console-in-row { display: flex; gap: 8px; margin-top: 8px; }
+  .console-in {
+    flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0b1325; color: var(--text); font-family: var(--mono); font-size: 12px; outline: none;
+  }
+  .console-in:focus { border-color: var(--cyan); }
+
+  /* ==================== FOOTER NAV & METRICS ==================== */
+  footer {
+    background: rgba(10, 17, 32, 0.96);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    z-index: 35;
+  }
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    max-width: 1520px; margin: 0 auto;
+    border-bottom: 1px solid rgba(74, 114, 184, 0.18);
+  }
+  .nav-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    position: relative; transition: 0.15s;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--cyan); background: rgba(0, 229, 255, 0.06); }
+  .nav-tab.active::after {
+    content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 2px;
+    background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+  }
+  .footer-stats {
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px;
+    padding: 4px 12px; font-size: 10.5px; font-family: var(--mono); color: var(--muted);
+  }
+  .footer-stats b { color: #b7c8e8; }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    background: rgba(11, 35, 32, 0.96); border: 1px solid var(--cyan); color: #d8fbff;
+    padding: 8px 18px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: 0.22s; z-index: 80;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP HEADER ==================== -->
+<header class="topbar">
+  <div class="brand-wrap">
+    <span class="brand-icon">⚡</span>
+    <span class="brand-title">SKUN LQR STUDIO PRO</span>
+    <span class="brand-ver">v2.5.1 • APEX 3D</span>
+  </div>
+  <div class="bat-box">
+    <div class="bat-top">
+      <span id="batMain" class="bat-main">🔋 --.-V | --%</span>
+      <span id="batCells" class="bat-cells">3S Li-ion • Cell: -.--V/-. --V/-. --V</span>
+    </div>
+    <div class="bat-bar-bg"><div id="batFill" class="bat-bar-fill"></div></div>
+  </div>
+</header>
+
+<!-- ==================== TELEMETRY RIBBON ==================== -->
+<div class="ribbon">
+  <div class="ribbon-pills">
+    <span id="pillBle" class="pill err"><span class="dot"></span>BLE: <b>DISCONNECTED</b></span>
+    <span id="pillRate" class="pill cyan">⚡ RATE: <b>500 Hz</b></span>
+    <span id="pillCtrl" class="pill ok">⚙ CONTROL: <b>LQR STATE-SPACE</b></span>
+    <span id="pillMotor" class="pill err"><span class="dot"></span>MOTOR: <b>DISABLED</b></span>
+    <span id="pillLat" class="pill">⏱ LINK: <b id="valLat">-- ms</b></span>
+    <span class="pill">🖥 MCU: <b>ESP32-WROOM-32</b></span>
+    <span class="pill">🌡 IMU: <b id="valTempTop">--.-°C</b></span>
+  </div>
+  <div class="ribbon-actions">
+    <button id="btnDemo" class="btn-top" onclick="toggleDemo()">🧪 DEMO 3D</button>
+    <button class="btn-top" onclick="calibrateImu()">🎯 CALIBRATE IMU</button>
+    <button id="btnBle" class="btn-top primary" onclick="toggleBLE()">📡 CONNECT BLE</button>
+  </div>
+</div>
+
+<div id="toast">Sẵn sàng</div>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<main>
+  <div class="cockpit">
+    <!-- ========== COLUMN 1: 3D HUD + OSCILLOSCOPE + HEALTH ========== -->
+    <div class="col col-left">
+      <div class="card" id="cardHud">
+        <div class="card-hdr">
+          <span class="card-title">Live 3D Robot Telemetry &amp; HUD</span>
+          <span id="hudModeTag" class="card-tag">STANDBY</span>
+        </div>
+        <div class="robot3d-wrap">
+          <canvas id="robot3dCanvas" title="Kéo chuột để xoay góc nhìn 3D • Nhấp đúp để đặt lại"></canvas>
+          <span class="orbit-hint">↔ Kéo xoay 3D • Đúp: Reset</span>
+        </div>
+
+        <div class="gauge-strip">
+          <canvas id="speedGaugeCanvas"></canvas>
+          <div class="accel-wrap">
+            <div class="accel-track"><div id="accelFill" class="accel-fill"></div></div>
+            <div id="accelVal" class="accel-val">0 st/s²</div>
+          </div>
+        </div>
+
+        <div class="badge-row">
+          <div id="chipBal" class="status-chip">IDLE</div>
+          <div id="chipPos" class="status-chip">POS LOCK</div>
+          <div id="chipLag" class="status-chip cyan">ZERO-LAG</div>
+        </div>
+      </div>
+
+      <div class="card" id="cardScope">
+        <div class="card-hdr">
+          <span class="card-title">Real-Time Oscilloscope (500Hz)</span>
+          <span id="scopeFps" class="card-tag">LIVE</span>
+        </div>
+        <canvas id="scopeCanvas"></canvas>
+        <div class="scope-legend">
+          <div class="leg-item"><span class="leg-dot" style="background:#00e5ff"></span>Angle Err: <b id="legAng">0.0°</b></div>
+          <div class="leg-item"><span class="leg-dot" style="background:#b388ff"></span>Target: <b id="legTgt">0.0°</b></div>
+          <div class="leg-item"><span class="leg-dot" style="background:#ffca28"></span>Wheel Spd: <b id="legSpd">0 st/s</b></div>
+          <div class="leg-item"><span class="leg-dot" style="background:#00e676"></span>Pos Err: <b id="legPos">0 st</b></div>
+        </div>
+        <div class="scope-bar">
+          <select id="scopeWindow" class="scope-select" onchange="changeScopeWindow(this.value)">
+            <option value="120">20ms/div (Fast)</option>
+            <option value="200" selected>50ms/div (Std)</option>
+            <option value="320">100ms/div (Wide)</option>
+          </select>
+          <div style="display:flex;gap:5px">
+            <button id="btnPauseScope" class="btn-mini" onclick="toggleScopePause()">⏸ PAUSE</button>
+            <button class="btn-mini" onclick="clearScope()">🗑 CLEAR</button>
+            <button class="btn-mini" onclick="exportScopeCSV()">📥 Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="cardHealth">
+        <div class="card-hdr">
+          <span class="card-title">Hardware Health &amp; Diagnostics</span>
+          <span class="card-tag">A4988 • 1/8</span>
+        </div>
+        <div class="health-grid">
+          <div class="health-cell"><div class="health-lbl">Est. Current L</div><div id="hCurL" class="health-val cyan">0.00A</div></div>
+          <div class="health-cell"><div class="health-lbl">Est. Current R</div><div id="hCurR" class="health-val cyan">0.00A</div></div>
+          <div class="health-cell"><div class="health-lbl">IMU Temp</div><div id="hTemp" class="health-val">--.-°C</div></div>
+          <div class="health-cell"><div class="health-lbl">BLE Heartbeat</div><div id="hRate" class="health-val green">60 ms</div></div>
+          <div class="health-cell"><div class="health-lbl">ESP32 Free Heap</div><div id="hHeap" class="health-val">-- KB</div></div>
+          <div class="health-cell"><div class="health-lbl">Microstep</div><div class="health-val">1/8 Mode</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== COLUMN 2: RADAR JOYSTICK + DRIVE MODES + MACROS ========== -->
+    <div class="col col-center">
+      <div class="card" id="cardJoy">
+        <div class="card-hdr">
+          <span class="card-title">Joystick 360° Controller (Mouse / Touch / WASD)</span>
+          <span class="card-tag">60ms TX</span>
+        </div>
+        <div class="joy-wrap">
+          <div id="radarBox" class="radar-box">
+            <canvas id="radarCanvas"></canvas>
+          </div>
+          <div id="driveReadout" class="drive-readout">DRIVE: 0% (IDLE) | TURN: 0% (CENTER)</div>
+
+          <div class="mode-grid">
+            <button class="btn-mode" data-mode="eco" onclick="setDriveMode(this)">🌿 ECO (45%)</button>
+            <button class="btn-mode active" data-mode="normal" onclick="setDriveMode(this)">🚗 NORMAL (75%)</button>
+            <button class="btn-mode" data-mode="turbo" onclick="setDriveMode(this)">⚡ TURBO (100%)</button>
+            <button class="btn-mode drift" data-mode="drift" onclick="setDriveMode(this)">🔥 DRIFT MODE</button>
+          </div>
+
+          <button id="btnEstop" class="btn-estop off" onclick="toggleMotor()">▶ ENABLE MOTORS (SPACEBAR)</button>
+          <button id="btnPark" class="btn-park" onclick="toggleParkLock()">🔓 LOCK POSITION / PARK</button>
+        </div>
+      </div>
+
+      <div class="card" id="cardMacros">
+        <div class="card-hdr">
+          <span class="card-title">Macro &amp; Motion Scripts</span>
+          <span id="macroState" class="card-tag">READY</span>
+        </div>
+        <div class="macro-grid">
+          <button class="btn-macro" id="mc_dance"  onclick="runMacro('dance')">💃 DANCE ROUTINE</button>
+          <button class="btn-macro" id="mc_spin"   onclick="runMacro('spin')">🌀 360° SPIN</button>
+          <button class="btn-macro" id="mc_wave"   onclick="runMacro('wave')">👋 WAVE / GREET</button>
+          <button class="btn-macro" id="mc_slalom" onclick="runMacro('slalom')">〰️ SLALOM</button>
+          <button class="btn-macro" id="mc_shake"  onclick="runMacro('shake')">⚡ SHAKE</button>
+          <button class="btn-macro" id="mc_patrol" onclick="runMacro('patrol')">🛸 PATROL</button>
+          <button class="btn-macro" id="mc_pause"  onclick="toggleMacroPause()">⏸ PAUSE SCRIPT</button>
+          <button class="btn-macro stop"           onclick="stopAllMotion()">⏹ STOP MOTION</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== COLUMN 3: LQR TUNING + OLED + POLARITY ========== -->
+    <div class="col col-right">
+      <div class="card" id="cardLqr">
+        <div class="card-hdr">
+          <span class="card-title">LQR State-Space Gains Tuning (500Hz)</span>
+          <span class="card-tag">NVS SYNC</span>
+        </div>
+        <div class="preset-grid">
+          <button class="btn-preset" id="pre_soft" onclick="applyPreset('soft', 26, 2.0, 2.6, 2.0, 2400)">🟢 SOFT</button>
+          <button class="btn-preset active" id="pre_std" onclick="applyPreset('std', 32, 2.2, 3.2, 3.0, 2800)">🔵 STANDARD (1/8)</button>
+          <button class="btn-preset" id="pre_sport" onclick="applyPreset('sport', 40, 2.8, 4.0, 4.5, 3500)">🔥 SPORT</button>
+          <button class="btn-preset" id="pre_lock" onclick="applyPreset('lock', 36, 2.5, 3.8, 6.5, 3000)">🔒 POSITION LOCK MAX</button>
+        </div>
+
+        <div id="sliderContainer"></div>
+
+        <div class="lqr-actions">
+          <button class="btn-lqr" onclick="sendCmd('Z\n', '🎯 Đã đặt góc 0 hiện tại!')">🎯 SET ZERO OFFSET</button>
+          <button class="btn-lqr save" onclick="sendCmd('S\n', '💾 Đang lưu vào Flash NVS...')">💾 SAVE TO FLASH NVS</button>
+          <button class="btn-lqr" onclick="sendCmd('G\n', '📥 Đang đọc cấu hình từ ESP32...')">📥 READ FROM ESP32</button>
+          <button class="btn-lqr reset" onclick="sendCmd('R\n', '♻ Khôi phục mặc định LQR!')">♻ FACTORY RESET</button>
+        </div>
+      </div>
+
+      <div class="card" id="cardOled">
+        <div class="card-hdr">
+          <span class="card-title">OLED 0.96" Expression Selector</span>
+          <span class="card-tag">I2C1 18/19</span>
+        </div>
+        <div id="oledGrid" class="oled-grid"></div>
+      </div>
+
+      <div class="card" id="cardPolarity">
+        <div class="card-hdr">
+          <span class="card-title">Hardware Polarity</span>
+          <span class="card-tag">LIVE INVERT</span>
+        </div>
+        <div class="pol-row">
+          <span>Invert Angle (MPU6050 Y)</span>
+          <label class="switch"><input type="checkbox" id="swInvA" onchange="onPolarityChange()"><span class="slider-sw"></span></label>
+        </div>
+        <div class="pol-row">
+          <span>Invert Motor L (GPIO 26/27)</span>
+          <label class="switch"><input type="checkbox" id="swInvL" onchange="onPolarityChange()"><span class="slider-sw"></span></label>
+        </div>
+        <div class="pol-row">
+          <span>Invert Motor R (GPIO 14/13)</span>
+          <label class="switch"><input type="checkbox" id="swInvR" onchange="onPolarityChange()"><span class="slider-sw"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SETTINGS / BLE TERMINAL VIEW ========== -->
+  <div id="settingsPanel">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Hướng dẫn phím tắt &amp; kết nối</span></div>
+      <div style="font-size:12.5px;line-height:1.8;color:#b7c8e8">
+        <p>• <b>W / A / S / D</b> hoặc phím mũi tên: Lái tiến, lùi, xoay trực tiếp (gửi lặp 60ms).</p>
+        <p>• <b>Spacebar</b>: Bật / Tắt khẩn cấp 2 động cơ bước (Emergency Motor Stop).</p>
+        <p>• <b>Chế độ DEMO 3D</b>: Bấm nút <b>🧪 DEMO 3D</b> trên thanh trên để chạy thử mô phỏng vật lý con lắc ngược LQR ngay cả khi chưa bật xe.</p>
+        <p>• <b>Cầu phân áp pin</b>: Firmware đã cấu hình sẵn <b>BAT_DIV_RATIO = 5.67f</b> (cho trở ~42k/10k) và tự chia áp 3 cell Li-ion.</p>
+        <p>• <b>Vi bước A4988 1/8</b>: Giữ <b>MS1 + MS2 = 3.3V</b>, bỏ trống <b>MS3</b>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">BLE UART Live Console (NUS)</span>
+        <button class="btn-mini" onclick="document.getElementById('bleLog').innerHTML=''">🗑 Clear Log</button>
+      </div>
+      <div id="bleLog" class="console-box"></div>
+      <div class="console-in-row">
+        <input id="cmdInput" class="console-in" placeholder="Nhập lệnh raw (VD: G, Z, S, F:1, E:1) rồi Enter..." onkeydown="if(event.key==='Enter')sendRawInput()" />
+        <button class="btn-top primary" onclick="sendRawInput()">Gửi</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== BOTTOM FOOTER NAV ==================== -->
+<footer>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setView('cockpit', this)">🎮 Lái xe (Cockpit)</button>
+    <button class="nav-tab" onclick="setView('lqr', this)">🎛 LQR 500Hz</button>
+    <button class="nav-tab" onclick="setView('oled', this)">😊 OLED Biểu Cảm</button>
+    <button class="nav-tab" onclick="setView('settings', this)">⚙ Cài Đặt &amp; Console</button>
+  </div>
+  <div class="footer-stats">
+    <span>Packet count: <b id="stPackets">0</b></span>
+    <span>•</span>
+    <span>Rx/Tx: <b id="stRate">0 pkt/s</b></span>
+    <span>•</span>
+    <span>Connected uptime: <b id="stUptime">00:00:00</b></span>
+    <span>•</span>
+    <span>Protocol: <b>Nordic UART BLE</b></span>
+  </div>
+</footer>
+
+<script>
+// ===================== BLE CONSTANTS =====================
+const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const CHAR_RX_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const CHAR_TX_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+let bleDevice = null, rxChar = null, txChar = null;
+let bleConnected = false, bleBusy = false;
+const cmdQueue = [];
+let pendingMoveStr = null;
+
+// ===================== ROBOT STATE =====================
+const state = {
+  angle: 2.34, batV: 11.7, batPct: 82, fallen: false, motorEn: false,
+  speed: 0, posErr: 0, accel: 0, tempC: 32.5, heapKB: 184,
+  k1: 32.0, k2: 2.20, k3: 3.20, k4: 3.00, offset: 2.34, maxSpeed: 2800,
+  invA: 1, invL: 0, invR: 1, face: 7,
+  wheelPhaseL: 0, wheelPhaseR: 0, yawAngle: 0,
+  parkLocked: false, savedK4: 3.00
+};
+
+// 3D Orbit Camera state (kéo chuột để xoay quanh xe thực tế)
+const cam3d = {
+  userYaw: -0.36,
+  userTilt: 0.24,
+  dragging: false,
+  lastX: 0,
+  lastY: 0
+};
+
+// Demo / Sim state
+let demoMode = false;
+let simAngleVel = 0;
+
+// Telemetry metrics
+let pktTotal = 0, pktWindowCount = 0, connectStartMs = 0, lastRxMs = 0;
+
+// Drive state
+let joyX = 0, joyY = 0, joyActive = false;
+let driveScale = 0.75, turnScale = 1.0;
+const keys = { w: false, s: false, a: false, d: false };
+let macroTimer = null, macroName = null, macroPaused = false, macroStep = 0;
+
+// Oscilloscope history
+let SCOPE_MAX = 200;
+let scopePaused = false;
+const scopeData = { t: [], ang: [], tgt: [], spd: [], pos: [] };
+
+const SLIDERS = [
+  { key: 'k1',       label: 'K1 - Pitch Stiffness', min: 10,   max: 80,   step: 0.5,  dec: 1, color: '#00e5ff' },
+  { key: 'k2',       label: 'K2 - Gyro Damping',    min: 0,    max: 10,   step: 0.05, dec: 2, color: '#ffca28' },
+  { key: 'k3',       label: 'K3 - Speed Feedback',  min: 0,    max: 10,   step: 0.1,  dec: 2, color: '#00e676' },
+  { key: 'k4',       label: 'K4 - Position Lock',   min: 0,    max: 10,   step: 0.1,  dec: 2, color: '#b388ff' },
+  { key: 'offset',   label: 'Offset Angle (°)',     min: -10,  max: 10,   step: 0.02, dec: 2, color: '#ff5277', rawPct: true },
+  { key: 'maxSpeed', label: 'Max Speed (st/s)',     min: 1000, max: 6000, step: 50,   dec: 0, color: '#ff9100', rawPct: true }
+];
+
+const FACES = [
+  { ico: '👀', name: 'Normal' },
+  { ico: '😄', name: 'Happy' },
+  { ico: '😠', name: 'Angry' },
+  { ico: '😴', name: 'Sleep' },
+  { ico: '😍', name: 'In Love' },
+  { ico: '😮', name: 'Surprised' },
+  { ico: '😵', name: 'Dizzy' },
+  { ico: '😎', name: 'Cool' }
+];
+
+// ===================== UTILS & LOGGING =====================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function addLog(dir, text) {
+  const box = document.getElementById('bleLog');
+  const ts = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+  const color = dir === 'TX' ? '#00e5ff' : (dir === 'RX' ? '#00e676' : '#ffca28');
+  const line = document.createElement('div');
+  line.innerHTML = `<span style="color:#5c7099">[${ts}]</span> <b style="color:${color}">${dir}</b> ${text.replace(/</g,'&lt;')}`;
+  box.appendChild(line);
+  while (box.children.length > 140) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setView(mode, btn) {
+  document.body.classList.remove('mode-lqr', 'mode-oled', 'mode-settings');
+  if (mode !== 'cockpit') document.body.classList.add('mode-' + mode);
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  setTimeout(resizeAllCanvases, 30);
+}
+
+// ===================== BLE CONNECTION & QUEUE (WEB + ANDROID APK NATIVE) =====================
+function hasAndroidBle() {
+  return !!(window.AndroidBLE && typeof window.AndroidBLE.scanAndConnect === 'function');
+}
+
+// Callbacks invoked by Native Android Kotlin Bridge inside APK
+window.__onAndroidBleConnected = function(devName) {
+  if (demoMode) toggleDemo(false);
+  bleConnected = true;
+  connectStartMs = Date.now();
+  updateConnRibbon();
+  addLog('SYS', '[APK Native BLE] Connected to ' + (devName || 'Skun_BalanceBot'));
+  toast('✅ Đã kết nối BLE: ' + (devName || 'Skun_BalanceBot'));
+  sendCmd('G\n');
+};
+
+window.__onAndroidBleDisconnected = function() {
+  onDisconnected();
+};
+
+window.__onAndroidBleData = function(chunk) {
+  rxBuffer += chunk;
+  let nl;
+  while ((nl = rxBuffer.indexOf('\n')) >= 0) {
+    const line = rxBuffer.slice(0, nl).trim();
+    rxBuffer = rxBuffer.slice(nl + 1);
+    if (line) handleBleLine(line);
+  }
+};
+
+window.__onAndroidBleError = function(msg) {
+  toast('BLE: ' + msg);
+  addLog('SYS', '[APK BLE] ' + msg);
+};
+
+async function toggleBLE() {
+  // 1) Native Android APK Bridge
+  if (hasAndroidBle()) {
+    if (bleConnected) {
+      window.AndroidBLE.disconnect();
+      return;
+    }
+    toast('📡 Đang quét thiết bị BLE gần đây...');
+    window.AndroidBLE.scanAndConnect();
+    return;
+  }
+
+  // 2) Web Bluetooth (Chrome / Edge on PC & Android)
+  if (bleConnected && bleDevice) {
+    bleDevice.gatt.disconnect();
+    return;
+  }
+  if (!navigator.bluetooth) {
+    if (location.protocol === 'file:') {
+      toast('Web Bluetooth cần HTTPS/localhost! Đang mở file local — hãy bấm DEMO 3D hoặc chạy qua localhost/GitHub Pages/APK.');
+      addLog('SYS', 'Web Bluetooth bị trình duyệt chặn trên file://. Hãy mở qua https:// (GitHub Pages), localhost, hoặc cài bản APK.');
+    } else {
+      toast('Trình duyệt không hỗ trợ Web Bluetooth — hãy mở bằng Chrome hoặc Edge!');
+    }
+    return;
+  }
+  try {
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Skun' }],
+      optionalServices: [SERVICE_UUID]
+    });
+    bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    rxChar = await service.getCharacteristic(CHAR_RX_UUID);
+    txChar = await service.getCharacteristic(CHAR_TX_UUID);
+    await txChar.startNotifications();
+    txChar.addEventListener('characteristicvaluechanged', onBleNotify);
+
+    if (demoMode) toggleDemo(false);
+    bleConnected = true;
+    connectStartMs = Date.now();
+    updateConnRibbon();
+    addLog('SYS', 'Connected to ' + (bleDevice.name || 'Skun_BalanceBot'));
+    toast('✅ Đã kết nối Skun_BalanceBot!');
+    sendCmd('G\n');
+  } catch (e) {
+    if (!String(e.message).includes('cancelled')) {
+      toast('Lỗi BLE: ' + e.message);
+      addLog('SYS', 'BLE Error: ' + e.message);
+    }
+  }
+}
+
+function onDisconnected() {
+  bleConnected = false; rxChar = null; txChar = null; bleBusy = false;
+  cmdQueue.length = 0; pendingMoveStr = null;
+  updateConnRibbon();
+  addLog('SYS', 'Disconnected from ESP32');
+  toast('Đã ngắt kết nối BLE');
+}
+
+function updateConnRibbon() {
+  const pill = document.getElementById('pillBle');
+  const btn  = document.getElementById('btnBle');
+  if (bleConnected) {
+    pill.className = 'pill ok';
+    pill.innerHTML = '<span class="dot"></span>BLE: <b>CONNECTED</b>';
+    btn.textContent = '🔌 DISCONNECT';
+    btn.className = 'btn-top danger';
+  } else if (demoMode) {
+    pill.className = 'pill warn';
+    pill.innerHTML = '<span class="dot"></span>BLE: <b>SIMULATOR</b>';
+    btn.textContent = '📡 CONNECT BLE';
+    btn.className = 'btn-top primary';
+  } else {
+    pill.className = 'pill err';
+    pill.innerHTML = '<span class="dot"></span>BLE: <b>DISCONNECTED</b>';
+    btn.textContent = '📡 CONNECT BLE';
+    btn.className = 'btn-top primary';
+  }
+}
+
+let rxBuffer = '';
+function onBleNotify(ev) {
+  rxBuffer += new TextDecoder().decode(ev.target.value);
+  let nl;
+  while ((nl = rxBuffer.indexOf('\n')) >= 0) {
+    const line = rxBuffer.slice(0, nl).trim();
+    rxBuffer = rxBuffer.slice(nl + 1);
+    if (line) handleBleLine(line);
+  }
+}
+
+function handleBleLine(line) {
+  pktTotal++; pktWindowCount++;
+  const now = performance.now();
+  if (lastRxMs > 0) {
+    const dtMs = Math.round(now - lastRxMs);
+    if (dtMs > 0 && dtMs < 500) document.getElementById('valLat').textContent = dtMs + ' ms';
+  }
+  lastRxMs = now;
+
+  if (line.startsWith('T:')) {
+    const p = line.slice(2).split(',').map(Number);
+    if (p.length >= 6) {
+      state.angle   = p[0];
+      state.batV    = p[1];
+      state.batPct  = p[2];
+      state.fallen  = p[3] === 1;
+      state.motorEn = p[4] === 1;
+      state.speed   = p[5];
+      if (p.length >= 10) {
+        state.posErr = p[6];
+        state.accel  = p[7];
+        state.tempC  = p[8];
+        state.heapKB = p[9];
+      }
+      pushScopePoint();
+      updateTelemetryUI();
+    }
+  } else if (line.startsWith('C:')) {
+    addLog('RX', line);
+    const p = line.slice(2).split(',').map(Number);
+    if (p.length >= 11) {
+      state.k1 = p[0]; state.k2 = p[1]; state.k3 = p[2]; state.k4 = p[3];
+      state.offset = p[4]; state.maxSpeed = p[5];
+      state.invA = p[6]; state.invL = p[7]; state.invR = p[8];
+      state.face = p[9]; state.motorEn = p[10] === 1;
+      syncControlsUI();
+      toast('📥 Đã đồng bộ cấu hình LQR từ ESP32');
+    }
+  } else if (line.startsWith('OK:SAVED')) {
+    addLog('RX', line);
+    toast('✅ Đã lưu thông số vào Flash NVS ESP32!');
+  } else if (line.startsWith('OK:CALIB')) {
+    addLog('RX', line);
+    toast('✅ Đã hiệu chuẩn xong Gyro IMU!');
+  } else {
+    addLog('RX', line);
+  }
+}
+
+function sendCmd(str, msg) {
+  if (msg) toast(msg);
+  addLog('TX', str.trim());
+  if (!bleConnected) return;
+  if (hasAndroidBle()) {
+    window.AndroidBLE.send(str);
+    return;
+  }
+  if (!rxChar) return;
+  cmdQueue.push(str);
+  pumpBleQueue();
+}
+
+function sendRawInput() {
+  const inp = document.getElementById('cmdInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  sendCmd(val + '\n');
+  inp.value = '';
+}
+
+function queueMove(driveNorm, turnNorm) {
+  if (!bleConnected) return;
+  const d = (driveNorm * 6.0).toFixed(2);
+  const t = (turnNorm * 1200.0).toFixed(0);
+  const payload = `M:${d},${t}\n`;
+  pktTotal++; pktWindowCount++;
+  if (hasAndroidBle()) {
+    window.AndroidBLE.send(payload);
+    return;
+  }
+  if (!rxChar) return;
+  pendingMoveStr = payload;
+  pumpBleQueue();
+}
+
+async function pumpBleQueue() {
+  if (bleBusy || !bleConnected || !rxChar) return;
+  let payload = null;
+  if (cmdQueue.length > 0) payload = cmdQueue.shift();
+  else if (pendingMoveStr !== null) { payload = pendingMoveStr; pendingMoveStr = null; }
+  if (!payload) return;
+
+  bleBusy = true;
+  try {
+    const data = new TextEncoder().encode(payload);
+    if (rxChar.properties.writeWithoutResponse) await rxChar.writeValueWithoutResponse(data);
+    else await rxChar.writeValue(data);
+  } catch (e) {
+    // Drop transient write collision
+  } finally {
+    bleBusy = false;
+    if (cmdQueue.length > 0 || pendingMoveStr !== null) setTimeout(pumpBleQueue, 8);
+  }
+}
+
+// ===================== DEMO 3D PHYSICS SIMULATOR =====================
+function toggleDemo(force) {
+  demoMode = (typeof force === 'boolean') ? force : !demoMode;
+  const btn = document.getElementById('btnDemo');
+  btn.classList.toggle('demo-on', demoMode);
+  btn.textContent = demoMode ? '🧪 DEMO: ON' : '🧪 DEMO 3D';
+  if (demoMode) {
+    connectStartMs = Date.now();
+    state.motorEn = true;
+    state.fallen = false;
+    state.batV = 11.92;
+    state.batPct = 86;
+    state.tempC = 33.4;
+    state.heapKB = 186;
+    document.getElementById('valLat').textContent = '3 ms';
+    toast('🧪 Đã bật chế độ mô phỏng 3D — kéo thử Joystick hoặc WASD!');
+  }
+  updateConnRibbon();
+  updateTelemetryUI();
+}
+
+function stepDemoPhysics(dt) {
+  if (!demoMode || bleConnected) return;
+  const targetSpd = state.motorEn ? (joyY * driveScale * 1250) : 0;
+  const speedErr = targetSpd - state.speed;
+  const accel = Math.max(-45000, Math.min(45000, speedErr * (state.k3 * 2.2) + (Math.random() - 0.5) * 400));
+  state.accel = state.motorEn ? accel : 0;
+  state.speed = state.motorEn ? Math.max(-state.maxSpeed, Math.min(state.maxSpeed, state.speed + accel * dt * 0.25)) : state.speed * 0.85;
+  const targetLean = state.motorEn ? (joyY * driveScale * 2.4) : 0;
+  const spring = (targetLean - (state.angle - state.offset)) * (state.k1 * 0.65) - simAngleVel * (state.k2 * 2.4);
+  simAngleVel += (spring + (Math.random() - 0.5) * 3.5) * dt;
+  state.angle = state.offset + (state.angle - state.offset) + simAngleVel * dt;
+  state.posErr = state.parkLocked ? state.posErr * 0.92 : Math.max(-180, Math.min(180, state.posErr * 0.96 + (state.speed - targetSpd) * dt * 0.08));
+  state.yawAngle += joyX * turnScale * 2.4 * dt;
+  pktTotal++; pktWindowCount++;
+  pushScopePoint();
+  updateTelemetryUI();
+}
+
+// ===================== RADAR JOYSTICK 360° =====================
+const radarBox = document.getElementById('radarBox');
+const radarCanvas = document.getElementById('radarCanvas');
+
+function updateDriveReadout() {
+  const pY = Math.round(joyY * driveScale * 100);
+  const pX = Math.round(joyX * turnScale * 100);
+  const dirTxt = pY > 2 ? 'FORWARD' : (pY < -2 ? 'REVERSE' : 'IDLE');
+  const trnTxt = pX > 2 ? 'RIGHT' : (pX < -2 ? 'LEFT' : 'CENTER');
+  document.getElementById('driveReadout').textContent =
+    `DRIVE: ${pY >= 0 ? '+' : ''}${pY}% (${dirTxt}) | TURN: ${pX >= 0 ? '+' : ''}${pX}% (${trnTxt})`;
+}
+
+function handleRadarPointer(cx, cy) {
+  const r = radarBox.getBoundingClientRect();
+  const mx = r.left + r.width / 2;
+  const my = r.top + r.height / 2;
+  const maxR = r.width * 0.36;
+  let dx = (cx - mx) / maxR;
+  let dy = -(cy - my) / maxR;
+  const mag = Math.hypot(dx, dy);
+  if (mag > 1) { dx /= mag; dy /= mag; }
+  joyX = Math.abs(dx) < 0.07 ? 0 : dx;
+  joyY = Math.abs(dy) < 0.07 ? 0 : dy;
+  updateDriveReadout();
+}
+
+function releaseJoystick() {
+  joyActive = false;
+  joyX = 0; joyY = 0;
+  updateDriveReadout();
+  if (bleConnected) {
+    sendCmd('M:0.00,0\n');
+    setTimeout(() => { if (!joyActive && !isAnyKeyDown()) sendCmd('M:0.00,0\n'); }, 75);
+  }
+}
+
+radarBox.addEventListener('pointerdown', e => {
+  stopMacroOnly();
+  joyActive = true;
+  radarBox.setPointerCapture(e.pointerId);
+  handleRadarPointer(e.clientX, e.clientY);
+  queueMove(joyY * driveScale, joyX * turnScale);
+});
+radarBox.addEventListener('pointermove', e => {
+  if (!joyActive) return;
+  handleRadarPointer(e.clientX, e.clientY);
+});
+radarBox.addEventListener('pointerup', releaseJoystick);
+radarBox.addEventListener('pointercancel', releaseJoystick);
+
+function isAnyKeyDown() { return keys.w || keys.s || keys.a || keys.d; }
+window.addEventListener('keydown', e => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); toggleMotor(); return; }
+  if (k === 'w' || k === 'arrowup')    keys.w = true;
+  if (k === 's' || k === 'arrowdown')  keys.s = true;
+  if (k === 'a' || k === 'arrowleft')  keys.a = true;
+  if (k === 'd' || k === 'arrowright') keys.d = true;
+  if (isAnyKeyDown()) { stopMacroOnly(); syncKeysToJoy(); }
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup')    keys.w = false;
+  if (k === 's' || k === 'arrowdown')  keys.s = false;
+  if (k === 'a' || k === 'arrowleft')  keys.a = false;
+  if (k === 'd' || k === 'arrowright') keys.d = false;
+  if (!joyActive) {
+    if (isAnyKeyDown()) syncKeysToJoy();
+    else releaseJoystick();
+  }
+});
+window.addEventListener('blur', () => {
+  keys.w = keys.s = keys.a = keys.d = false;
+  if (joyActive || isAnyKeyDown()) releaseJoystick();
+});
+
+function syncKeysToJoy() {
+  joyY = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+  joyX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+  updateDriveReadout();
+}
+
+// 60ms BLE Heartbeat — giữ tay im vẫn gửi đều đặn!
+setInterval(() => {
+  if (!bleConnected) return;
+  if (joyActive || isAnyKeyDown()) {
+    queueMove(joyY * driveScale, joyX * turnScale);
+  }
+}, 60);
+
+function setDriveMode(btn) {
+  document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const m = btn.dataset.mode;
+  if (m === 'eco')    { driveScale = 0.45; turnScale = 0.70; }
+  if (m === 'normal') { driveScale = 0.75; turnScale = 0.90; }
+  if (m === 'turbo')  { driveScale = 1.00; turnScale = 1.00; }
+  if (m === 'drift')  { driveScale = 0.85; turnScale = 1.45; }
+  updateDriveReadout();
+  toast('Chế độ lái: ' + btn.textContent.trim());
+}
+
+function toggleMotor() {
+  state.motorEn = !state.motorEn;
+  sendCmd(`E:${state.motorEn ? 1 : 0}\n`, state.motorEn ? '⚡ ĐÃ BẬT ĐỘNG CƠ' : '🛑 ĐÃ NGẮT ĐỘNG CƠ KHẨN CẤP');
+  updateTelemetryUI();
+}
+
+function toggleParkLock() {
+  state.parkLocked = !state.parkLocked;
+  const btn = document.getElementById('btnPark');
+  if (state.parkLocked) {
+    state.savedK4 = state.k4;
+    state.k4 = Math.max(5.0, state.k4);
+    btn.classList.add('locked');
+    btn.textContent = '🔒 POSITION LOCKED (PARK ON)';
+    stopAllMotion(true);
+  } else {
+    state.k4 = state.savedK4;
+    btn.classList.remove('locked');
+    btn.textContent = '🔓 LOCK POSITION / PARK';
+  }
+  syncControlsUI();
+  sendParamsDebounced();
+}
+
+function calibrateImu() {
+  if (state.motorEn) {
+    state.motorEn = false;
+    sendCmd('E:0\n');
+  }
+  sendCmd('K\n', '🎯 Đang hiệu chuẩn lại Gyro IMU — giữ xe đứng yên 0.6s!');
+}
+
+// ===================== MOTION MACROS =====================
+function stopMacroOnly() {
+  if (macroTimer) { clearInterval(macroTimer); macroTimer = null; }
+  macroName = null; macroPaused = false;
+  document.querySelectorAll('.btn-macro.running').forEach(b => b.classList.remove('running'));
+  document.getElementById('macroState').textContent = 'READY';
+}
+
+function stopAllMotion(silent) {
+  stopMacroOnly();
+  keys.w = keys.s = keys.a = keys.d = false;
+  releaseJoystick();
+  if (!silent) toast('⏹ Đã dừng toàn bộ chuyển động');
+}
+
+function toggleMacroPause() {
+  if (!macroName) return;
+  macroPaused = !macroPaused;
+  document.getElementById('macroState').textContent = macroPaused ? 'PAUSED' : macroName.toUpperCase();
+  if (macroPaused) { joyX = 0; joyY = 0; updateDriveReadout(); queueMove(0, 0); }
+}
+
+function runMacro(type) {
+  if (!bleConnected && !demoMode) { toast('Hãy Kết nối BLE hoặc bật DEMO 3D trước!'); return; }
+  stopMacroOnly();
+  macroName = type; macroStep = 0; macroPaused = false;
+  const el = document.getElementById('mc_' + type);
+  if (el) el.classList.add('running');
+  document.getElementById('macroState').textContent = type.toUpperCase();
+
+  macroTimer = setInterval(() => {
+    if (macroPaused) return;
+    let d = 0, t = 0, maxSteps = 40;
+    if (type === 'spin')   { d = 0; t = 0.82; maxSteps = 32; }
+    if (type === 'dance')  { d = Math.sin(macroStep * 0.45) * 0.35; t = (Math.floor(macroStep / 8) % 2 ? 0.6 : -0.6); maxSteps = 56; }
+    if (type === 'wave')   { d = (Math.floor(macroStep / 6) % 2 ? 0.38 : -0.38); t = 0; maxSteps = 28; }
+    if (type === 'slalom') { d = 0.45; t = Math.sin(macroStep * 0.32) * 0.68; maxSteps = 55; }
+    if (type === 'shake')  { d = 0; t = (macroStep % 4 < 2 ? 0.65 : -0.65); maxSteps = 26; }
+    if (type === 'patrol') { d = (macroStep < 22 ? 0.42 : (macroStep < 34 ? 0 : -0.42)); t = (macroStep >= 22 && macroStep < 34 ? 0.7 : 0); maxSteps = 56; }
+
+    joyY = d / driveScale; joyX = t / turnScale;
+    updateDriveReadout();
+    queueMove(d, t);
+    if (++macroStep >= maxSteps) stopAllMotion(true);
+  }, 60);
+}
+
+// ===================== BUILD LQR SLIDERS & OLED FACES =====================
+function buildControls() {
+  const cont = document.getElementById('sliderContainer');
+  cont.innerHTML = SLIDERS.map(s => `
+    <div class="slider-row">
+      <div class="slider-top">
+        <span class="s-name">${s.label}</span>
+        <div class="s-ctrl">
+          <button class="btn-pm" onclick="nudgeParam('${s.key}', -${s.step})">−</button>
+          <span id="val_${s.key}" class="s-val" style="color:${s.color}">0</span>
+          <button class="btn-pm" onclick="nudgeParam('${s.key}', ${s.step})">+</button>
+        </div>
+      </div>
+      <div class="s-bar">
+        <input id="rng_${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}"
+               style="accent-color:${s.color}" oninput="onSliderInput('${s.key}', this.value)" />
+        <span id="pct_${s.key}" class="s-pct">0%</span>
+      </div>
+    </div>
+  `).join('');
+
+  const og = document.getElementById('oledGrid');
+  og.innerHTML = FACES.map((f, i) => `
+    <button id="face_${i}" class="btn-face" onclick="selectFace(${i})">
+      <span class="ico">${f.ico}</span><span>${f.name}</span>
+    </button>
+  `).join('');
+
+  syncControlsUI();
+}
+
+let paramTimer = null;
+function sendParamsDebounced() {
+  clearTimeout(paramTimer);
+  paramTimer = setTimeout(() => {
+    const cmd = `P:${state.k1.toFixed(2)},${state.k2.toFixed(2)},${state.k3.toFixed(2)},${state.k4.toFixed(2)},${state.offset.toFixed(2)},${Math.round(state.maxSpeed)}\n`;
+    sendCmd(cmd);
+  }, 40);
+}
+
+function onSliderInput(key, val) {
+  state[key] = parseFloat(val);
+  updateSingleSliderUI(SLIDERS.find(s => s.key === key));
+  sendParamsDebounced();
+}
+
+function nudgeParam(key, delta) {
+  const s = SLIDERS.find(x => x.key === key);
+  state[key] = Math.min(s.max, Math.max(s.min, +(state[key] + delta).toFixed(4)));
+  updateSingleSliderUI(s);
+  sendParamsDebounced();
+}
+
+function updateSingleSliderUI(s) {
+  const v = state[s.key];
+  document.getElementById('rng_' + s.key).value = v;
+  const txt = (s.key === 'offset' && v > 0 ? '+' : '') + v.toFixed(s.dec);
+  document.getElementById('val_' + s.key).textContent = txt;
+  const pct = Math.round(((v - s.min) / (s.max - s.min)) * 100);
+  document.getElementById('pct_' + s.key).textContent = s.rawPct ? txt : (pct + '%');
+}
+
+function applyPreset(id, k1, k2, k3, k4, maxS) {
+  document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('pre_' + id);
+  if (btn) btn.classList.add('active');
+  state.k1 = k1; state.k2 = k2; state.k3 = k3; state.k4 = k4; state.maxSpeed = maxS;
+  syncControlsUI();
+  sendParamsDebounced();
+  toast('🎛 Đã nạp preset LQR: ' + id.toUpperCase());
+}
+
+function selectFace(idx) {
+  state.face = idx;
+  syncControlsUI();
+  sendCmd(`F:${idx}\n`, '😊 OLED: ' + FACES[idx].name);
+}
+
+function onPolarityChange() {
+  state.invA = document.getElementById('swInvA').checked ? 1 : 0;
+  state.invL = document.getElementById('swInvL').checked ? 1 : 0;
+  state.invR = document.getElementById('swInvR').checked ? 1 : 0;
+  sendCmd(`I:${state.invA},${state.invL},${state.invR}\n`, 'Đã cập nhật đảo chiều phần cứng');
+}
+
+function syncControlsUI() {
+  SLIDERS.forEach(updateSingleSliderUI);
+  FACES.forEach((_, i) => document.getElementById('face_' + i).classList.toggle('active', state.face === i));
+  document.getElementById('swInvA').checked = !!state.invA;
+  document.getElementById('swInvL').checked = !!state.invL;
+  document.getElementById('swInvR').checked = !!state.invR;
+  updateTelemetryUI();
+}
+
+// ===================== UPDATE LIVE UI =====================
+function updateTelemetryUI() {
+  // Battery bar & 3S cell breakdown
+  const v = state.batV || 0;
+  const pct = Math.max(0, Math.min(100, Math.round(state.batPct || 0)));
+  const low = v > 0.5 && v < 10.6;
+  const bMain = document.getElementById('batMain');
+  const bFill = document.getElementById('batFill');
+  bMain.textContent = v > 0.5 ? `🔋 ${v.toFixed(1)}V | ${pct}%` : '🔋 --.-V | --%';
+  bMain.classList.toggle('low', low);
+  bFill.style.width = (v > 0.5 ? pct : 0) + '%';
+  bFill.classList.toggle('low', low);
+  if (v > 0.5) {
+    const c = v / 3.0;
+    document.getElementById('batCells').textContent =
+      `3S Li-ion • Cell: ${(c - 0.01).toFixed(2)}V/${c.toFixed(2)}V/${(c + 0.01).toFixed(2)}V`;
+  }
+
+  // Motor ribbon & E-STOP button
+  const pMot = document.getElementById('pillMotor');
+  const bStop = document.getElementById('btnEstop');
+  if (state.motorEn) {
+    pMot.className = 'pill ok';
+    pMot.innerHTML = '<span class="dot"></span>MOTOR: <b>ENERGIZED</b>';
+    bStop.className = 'btn-estop';
+    bStop.textContent = '🛑 EMERGENCY MOTOR STOP (SPACEBAR)';
+  } else {
+    pMot.className = 'pill err';
+    pMot.innerHTML = '<span class="dot"></span>MOTOR: <b>DISABLED</b>';
+    bStop.className = 'btn-estop off';
+    bStop.textContent = '▶ ENABLE MOTORS (SPACEBAR)';
+  }
+
+  // Status chips
+  const chipBal = document.getElementById('chipBal');
+  const hudTag  = document.getElementById('hudModeTag');
+  if (!state.motorEn) {
+    chipBal.className = 'status-chip'; chipBal.textContent = 'MOTOR OFF';
+    hudTag.textContent = 'STANDBY';
+  } else if (state.fallen) {
+    chipBal.className = 'status-chip red'; chipBal.textContent = 'FALLEN (>42°)';
+    hudTag.textContent = 'FALLEN';
+  } else {
+    chipBal.className = 'status-chip green'; chipBal.textContent = 'BALANCING';
+    hudTag.textContent = 'LQR ACTIVE';
+  }
+
+  const chipPos = document.getElementById('chipPos');
+  if (state.k4 > 0.1 && state.motorEn && !state.fallen) {
+    chipPos.className = 'status-chip green'; chipPos.textContent = 'POSITION LOCKED';
+  } else {
+    chipPos.className = 'status-chip'; chipPos.textContent = 'FREE ROLL';
+  }
+
+  // Acceleration bar
+  const accAbs = Math.abs(state.accel || 0);
+  const accPct = Math.min(100, (accAbs / 60000) * 100);
+  document.getElementById('accelFill').style.height = Math.max(6, accPct) + '%';
+  document.getElementById('accelVal').textContent = Math.round(accAbs).toLocaleString('en-US') + ' st/s²';
+
+  // Scope legend
+  const errA = state.angle - state.offset;
+  document.getElementById('legAng').textContent = (errA >= 0 ? '+' : '') + errA.toFixed(1) + '°';
+  document.getElementById('legTgt').textContent = (joyY * driveScale * 2.2).toFixed(1) + '°';
+  document.getElementById('legSpd').textContent = Math.round(state.speed) + ' st/s';
+  document.getElementById('legPos').textContent = Math.round(state.posErr) + ' st';
+
+  // Diagnostics
+  const baseI = state.motorEn ? 0.42 : 0.0;
+  const loadI = Math.min(0.65, Math.abs(state.speed) / 4000 * 0.45 + accAbs / 60000 * 0.25);
+  document.getElementById('hCurL').textContent = (baseI + loadI * (1 + joyX * 0.15)).toFixed(2) + 'A';
+  document.getElementById('hCurR').textContent = (baseI + loadI * (1 - joyX * 0.15)).toFixed(2) + 'A';
+  document.getElementById('hTemp').textContent = state.tempC.toFixed(1) + '°C';
+  document.getElementById('valTempTop').textContent = state.tempC.toFixed(1) + '°C';
+  document.getElementById('hHeap').textContent = Math.round(state.heapKB) + ' KB';
+}
+
+// ===================== OSCILLOSCOPE =====================
+function pushScopePoint() {
+  if (scopePaused) return;
+  scopeData.t.push(Date.now());
+  scopeData.ang.push(state.angle - state.offset);
+  scopeData.tgt.push(joyY * driveScale * 2.2);
+  scopeData.spd.push(state.speed);
+  scopeData.pos.push(state.posErr);
+  while (scopeData.ang.length > SCOPE_MAX) {
+    scopeData.t.shift(); scopeData.ang.shift(); scopeData.tgt.shift(); scopeData.spd.shift(); scopeData.pos.shift();
+  }
+}
+
+function changeScopeWindow(val) { SCOPE_MAX = parseInt(val, 10) || 200; }
+function toggleScopePause() {
+  scopePaused = !scopePaused;
+  const b = document.getElementById('btnPauseScope');
+  b.classList.toggle('active', scopePaused);
+  b.textContent = scopePaused ? '▶ RESUME' : '⏸ PAUSE';
+}
+function clearScope() {
+  scopeData.t.length = scopeData.ang.length = scopeData.tgt.length = scopeData.spd.length = scopeData.pos.length = 0;
+}
+function exportScopeCSV() {
+  if (scopeData.ang.length === 0) { toast('Chưa có dữ liệu dao động ký để xuất!'); return; }
+  let csv = 'timestamp_ms,angle_err_deg,target_deg,wheel_speed_sts,pos_err_steps\n';
+  for (let i = 0; i < scopeData.ang.length; i++) {
+    csv += `${scopeData.t[i]},${scopeData.ang[i].toFixed(3)},${scopeData.tgt[i].toFixed(3)},${scopeData.spd[i].toFixed(1)},${scopeData.pos[i].toFixed(1)}\n`;
+  }
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'skun_lqr_telemetry.csv';
+  a.click();
+  toast('📥 Đã xuất file skun_lqr_telemetry.csv');
+}
+
+// ===================== CANVAS RENDERERS =====================
+function resizeCanvas(c) {
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  if (r.width > 10 && r.height > 10) {
+    const dpr = window.devicePixelRatio || 1;
+    const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+    if (c.width !== nw || c.height !== nh) { c.width = nw; c.height = nh; }
+  }
+}
+
+function resizeAllCanvases() {
+  resizeCanvas(document.getElementById('robot3dCanvas'));
+  resizeCanvas(document.getElementById('speedGaugeCanvas'));
+  resizeCanvas(document.getElementById('scopeCanvas'));
+  resizeCanvas(document.getElementById('radarCanvas'));
+}
+
+// 3D Camera Orbit interaction on robot3dCanvas
+(function init3DOrbit() {
+  const c = document.getElementById('robot3dCanvas');
+  c.addEventListener('pointerdown', e => {
+    cam3d.dragging = true;
+    cam3d.lastX = e.clientX;
+    cam3d.lastY = e.clientY;
+    c.setPointerCapture(e.pointerId);
+  });
+  c.addEventListener('pointermove', e => {
+    if (!cam3d.dragging) return;
+    const dx = e.clientX - cam3d.lastX;
+    const dy = e.clientY - cam3d.lastY;
+    cam3d.lastX = e.clientX;
+    cam3d.lastY = e.clientY;
+    cam3d.userYaw += dx * 0.012;
+    cam3d.userTilt = Math.max(-0.25, Math.min(0.68, cam3d.userTilt + dy * 0.008));
+  });
+  const endDrag = () => { cam3d.dragging = false; };
+  c.addEventListener('pointerup', endDrag);
+  c.addEventListener('pointercancel', endDrag);
+  c.addEventListener('dblclick', () => {
+    cam3d.userYaw = -0.36;
+    cam3d.userTilt = 0.24;
+    toast('🎯 Đã đặt lại góc nhìn 3D mặc định');
+  });
+})();
+
+// Offscreen 0.96" SSD1306 OLED (128x64) matching the real APEX OLED screen
+const oledOff = document.createElement('canvas');
+oledOff.width = 128;
+oledOff.height = 64;
+const oledCtx = oledOff.getContext('2d');
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function renderOledTexture(nowMs) {
+  const ctx = oledCtx;
+  // Deep OLED blue-black glass
+  ctx.fillStyle = '#070e18';
+  ctx.fillRect(0, 0, 128, 64);
+
+  // Top status bar: ● APEX   11.7V  [■■■]
+  ctx.fillStyle = '#ddf4ff';
+  ctx.strokeStyle = '#ddf4ff';
+
+  ctx.beginPath();
+  ctx.arc(10, 9, 3.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = 'bold 9.5px Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('APEX', 16, 9.5);
+
+  const vStr = (state.batV > 0.5 ? state.batV : 11.7).toFixed(1) + 'V';
+  ctx.textAlign = 'right';
+  ctx.fillText(vStr, 97, 9.5);
+
+  // Pixel battery icon
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(102, 5, 17, 9);
+  ctx.fillRect(119, 7.5, 2.5, 4);
+  const fillW = Math.max(2, Math.round(13 * Math.max(0, Math.min(1, (state.batPct || 82) / 100))));
+  ctx.fillRect(104, 7, fillW, 5);
+
+  // Subtle horizontal header divider
+  ctx.strokeStyle = 'rgba(195, 232, 255, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(4, 17);
+  ctx.lineTo(124, 17);
+  ctx.stroke();
+
+  // Glowing crisp white OLED robot eyes
+  const face = state.fallen ? 6 : state.face;
+  const blinkCycle = (nowMs % 3800);
+  const isBlinking = (face === 0 || face === 7) && blinkCycle > 3660;
+
+  ctx.save();
+  ctx.fillStyle = '#f6fcff';
+  ctx.strokeStyle = '#f6fcff';
+  ctx.shadowColor = 'rgba(175, 235, 255, 0.92)';
+  ctx.shadowBlur = 7;
+
+  const cy = 41;
+  const lx = 43, rx = 85;
+
+  if (isBlinking) {
+    drawRoundRect(ctx, lx - 16, cy - 2, 32, 4, 2); ctx.fill();
+    drawRoundRect(ctx, rx - 16, cy - 2, 32, 4, 2); ctx.fill();
+  } else if (face === 7) {
+    // Cool — exact real-photo connected white pill eyes with center bridge!
+    drawRoundRect(ctx, 25, cy - 10, 35, 20, 6); ctx.fill();
+    drawRoundRect(ctx, 68, cy - 10, 35, 20, 6); ctx.fill();
+    ctx.fillRect(58, cy - 4.5, 12, 6);
+  } else if (face === 0) {
+    // Normal — two bright white rounded-rectangle robot eyes
+    drawRoundRect(ctx, lx - 16, cy - 11, 32, 22, 6); ctx.fill();
+    drawRoundRect(ctx, rx - 16, cy - 11, 32, 22, 6); ctx.fill();
+  } else if (face === 1) {
+    // Happy — cheerful curved upward arcs
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(lx, cy + 5, 13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx, cy + 5, 13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  } else if (face === 2) {
+    // Angry — slanted V-shaped brows
+    ctx.beginPath();
+    ctx.moveTo(lx - 15, cy - 11); ctx.lineTo(lx + 15, cy - 3);
+    ctx.lineTo(lx + 15, cy + 10); ctx.lineTo(lx - 15, cy + 10);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(rx + 15, cy - 11); ctx.lineTo(rx - 15, cy - 3);
+    ctx.lineTo(rx - 15, cy + 10); ctx.lineTo(rx + 15, cy + 10);
+    ctx.closePath(); ctx.fill();
+  } else if (face === 3) {
+    // Sleep — flat closed lines + floating zZ
+    drawRoundRect(ctx, lx - 14, cy + 1, 28, 4.5, 2); ctx.fill();
+    drawRoundRect(ctx, rx - 14, cy + 1, 28, 4.5, 2); ctx.fill();
+    ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    const zOff = Math.sin(nowMs * 0.004) * 2;
+    ctx.fillText('zZ', 108, 28 + zOff);
+  } else if (face === 4) {
+    // In Love — glowing pixel hearts
+    [lx, rx].forEach(hx => {
+      ctx.beginPath();
+      ctx.moveTo(hx, cy + 11);
+      ctx.bezierCurveTo(hx - 17, cy + 1, hx - 16, cy - 13, hx - 6, cy - 11);
+      ctx.bezierCurveTo(hx - 1, cy - 10, hx, cy - 5, hx, cy - 5);
+      ctx.bezierCurveTo(hx, cy - 5, hx + 1, cy - 10, hx + 6, cy - 11);
+      ctx.bezierCurveTo(hx + 16, cy - 13, hx + 17, cy + 1, hx, cy + 11);
+      ctx.fill();
+    });
+  } else if (face === 5) {
+    // Surprised — tall wide O O eyes
+    drawRoundRect(ctx, lx - 12, cy - 14, 24, 28, 10); ctx.fill();
+    drawRoundRect(ctx, rx - 12, cy - 14, 24, 28, 10); ctx.fill();
+    ctx.fillStyle = '#070e18';
+    ctx.beginPath(); ctx.arc(lx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Dizzy / Fallen — crisp X X eyes
+    ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    [lx, rx].forEach(ex => {
+      ctx.beginPath();
+      ctx.moveTo(ex - 11, cy - 10); ctx.lineTo(ex + 11, cy + 10);
+      ctx.moveTo(ex + 11, cy - 10); ctx.lineTo(ex - 11, cy + 10);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+// 1. Live 3D Realistic Model matching User's Actual Self-Balancing Robot
+function draw3DRobot(dt, nowMs) {
+  const c = document.getElementById('robot3dCanvas');
+  resizeCanvas(c);
+  if (!c.width) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height, dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle floor grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.065)';
+  ctx.lineWidth = 1 * dpr;
+  for (let i = -5; i <= 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5 + i * 38 * dpr - 20 * dpr, h * 0.96);
+    ctx.lineTo(w * 0.5 + i * 20 * dpr + 10 * dpr, h * 0.62);
+    ctx.stroke();
+  }
+  for (let j = 0; j < 4; j++) {
+    const gy = h * (0.68 + j * 0.085);
+    ctx.beginPath(); ctx.moveTo(w * 0.14, gy); ctx.lineTo(w * 0.86, gy); ctx.stroke();
+  }
+  ctx.restore();
+
+  const pitchDeg = Math.max(-42, Math.min(42, state.angle - state.offset));
+  const pitchRad = pitchDeg * Math.PI / 180;
+  const yaw = cam3d.userYaw + Math.sin(state.yawAngle) * 0.22;
+  const camTilt = cam3d.userTilt;
+
+  // Spin wheels visually based on wheel speed & steering
+  state.wheelPhaseL += ((state.speed + joyX * 420) / 230) * dt;
+  state.wheelPhaseR += ((state.speed - joyX * 420) / 230) * dt;
+
+  const cx = w * 0.5, cy = h * 0.54;
+  const scale = Math.min(w, h) * 0.0056;
+
+  const cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+  const ct = Math.cos(camTilt), st = Math.sin(camTilt);
+
+  // 3D projection centered around robot mid-height (y = 32) so top flat cover & perspective look natural
+  function proj(x, y, z, applyPitch = true) {
+    let py = y, pz = z;
+    if (applyPitch) {
+      py = y * cp - z * sp;
+      pz = y * sp + z * cp;
+    }
+    const pyCam = py - 32.0;
+    const rx = x * cyw + pz * syw;
+    const rz = -x * syw + pz * cyw;
+    const ry = pyCam * ct - rz * st;
+    const depth = pyCam * st + rz * ct;
+    const persp = 440 / (440 - depth);
+    return { x: cx + rx * scale * persp, y: cy - ry * scale * persp, d: depth, s: persp };
+  }
+
+  // Contact shadow & status halo beneath wheels
+  const shC = proj(0, -34, 0, false);
+  ctx.save();
+  const auraCol = state.fallen
+    ? 'rgba(255, 59, 92, 0.30)'
+    : (state.motorEn ? 'rgba(0, 229, 255, 0.16)' : 'rgba(0, 0, 0, 0.42)');
+  const grd = ctx.createRadialGradient(shC.x, shC.y, 4 * dpr, shC.x, shC.y, 84 * scale);
+  grd.addColorStop(0, 'rgba(0, 0, 0, 0.68)');
+  grd.addColorStop(0.65, auraCol);
+  grd.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.ellipse(shC.x, shC.y, 88 * scale, 22 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  function fillPoly(pts, fill, stroke = null, lw = 1) {
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+      else ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw * dpr; ctx.stroke(); }
+  }
+
+  function drawShadedBox(x1, y1, z1, x2, y2, z2, colors, applyPitch = true, strokeCol = null) {
+    const p = [
+      proj(x1,y1,z1,applyPitch), proj(x2,y1,z1,applyPitch), proj(x2,y2,z1,applyPitch), proj(x1,y2,z1,applyPitch),
+      proj(x1,y1,z2,applyPitch), proj(x2,y1,z2,applyPitch), proj(x2,y2,z2,applyPitch), proj(x1,y2,z2,applyPitch)
+    ];
+    const faces = [
+      { idx: [0,3,2,1], col: colors.back  || colors.front },
+      { idx: [4,5,6,7], col: colors.front },
+      { idx: [0,1,5,4], col: colors.bot   || colors.side },
+      { idx: [3,7,6,2], col: colors.top   || colors.side },
+      { idx: [0,4,7,3], col: colors.left  || colors.side },
+      { idx: [1,2,6,5], col: colors.right || colors.side }
+    ];
+    faces.forEach(f => {
+      f.pts = f.idx.map(i => p[i]);
+      f.d = f.pts.reduce((s, pt) => s + pt.d, 0) / 4;
+    });
+    faces.sort((a, b) => a.d - b.d);
+    faces.forEach(f => fillPoly(f.pts, f.col, strokeCol, 0.8));
+  }
+
+  function drawScrew(x, y, z, radius = 3.6) {
+    const sc = proj(x, y, z, true);
+    const r = radius * scale * sc.s;
+    ctx.save();
+    ctx.fillStyle = '#090b10';
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, r * 1.18, 0, Math.PI * 2); ctx.fill();
+    const sg = ctx.createRadialGradient(sc.x - r * 0.35, sc.y - r * 0.35, r * 0.1, sc.x, sc.y, r);
+    sg.addColorStop(0, '#ffffff');
+    sg.addColorStop(0.55, '#b8c4d4');
+    sg.addColorStop(1, '#5d6b7e');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#333d4b';
+    ctx.lineWidth = Math.max(1, r * 0.28);
+    ctx.beginPath();
+    ctx.moveTo(sc.x - r * 0.55, sc.y); ctx.lineTo(sc.x + r * 0.55, sc.y);
+    ctx.moveTo(sc.x, sc.y - r * 0.55); ctx.lineTo(sc.x, sc.y + r * 0.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Realistic chunky matte-black foam tire + bright red-orange rim + royal-blue shaft hub
+  function drawRealWheel(sideSign, phase) {
+    const xInner = sideSign * 47;
+    const xOuter = sideSign * 71;
+    const xRimFace = sideSign * 67.5;
+    const R = 34;
+    const R_rim = 20.5;
+    const R_hub = 8.2;
+    const segs = 24;
+
+    const ringIn = [], ringOut = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2 + phase;
+      const wy = Math.sin(a) * R, wz = Math.cos(a) * R;
+      ringIn.push({ p: proj(xInner, wy, wz, false), a });
+      ringOut.push({ p: proj(xOuter, wy, wz, false), a });
+    }
+
+    const cIn = proj(xInner, 0, 0, false);
+    const cOut = proj(xOuter, 0, 0, false);
+    const outerIsFront = cOut.d >= cIn.d;
+
+    // Far sidewall
+    fillPoly((outerIsFront ? ringIn : ringOut).map(o => o.p), '#12151b', '#262b35', 0.9);
+
+    // Chunky foam tire tread quads sorted back-to-front
+    const quads = [];
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      const p1 = ringIn[i].p, p2 = ringIn[j].p, p3 = ringOut[j].p, p4 = ringOut[i].p;
+      const d = (p1.d + p2.d + p3.d + p4.d) * 0.25;
+      const midA = ringIn[i].a + Math.PI / segs;
+      const lit = Math.max(0, Math.sin(midA) * 0.65 + Math.cos(midA) * 0.45);
+      const tex = (i % 3 === 0) ? -6 : (i % 3 === 1 ? 5 : 0);
+      const base = Math.round(23 + lit * 26 + tex);
+      quads.push({
+        pts: [p1, p2, p3, p4],
+        d,
+        col: `rgb(${base}, ${base + 2}, ${base + 5})`
+      });
+    }
+    quads.sort((a, b) => a.d - b.d);
+    quads.forEach(q => fillPoly(q.pts, q.col, 'rgba(10,12,16,0.45)', 0.5));
+
+    // Near foam tire face
+    const nearRing = (outerIsFront ? ringOut : ringIn).map(o => o.p);
+    fillPoly(nearRing, '#191d25', '#323846', 1.1);
+
+    // Bright orange-red recessed wheel rim
+    const xFace = outerIsFront ? xOuter : xInner;
+    const xDish = outerIsFront ? xRimFace : (xInner + sideSign * 3.5);
+    const rimOuterPts = [], rimDishPts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2 + phase;
+      rimOuterPts.push(proj(xFace, Math.sin(a) * R_rim, Math.cos(a) * R_rim, false));
+      rimDishPts.push(proj(xDish, Math.sin(a) * (R_rim - 2.2), Math.cos(a) * (R_rim - 2.2), false));
+    }
+    fillPoly(rimOuterPts, '#e53928', '#ff6d4a', 1.1);
+    fillPoly(rimDishPts, '#b72116', '#8a140c', 0.8);
+
+    // 5 rotating spokes inside the red rim
+    const hubCenter = proj(xDish, 0, 0, false);
+    ctx.strokeStyle = '#ff6a45';
+    ctx.lineWidth = 2.0 * dpr;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + phase;
+      const spPt = proj(xDish, Math.sin(a) * (R_rim - 2.5), Math.cos(a) * (R_rim - 2.5), false);
+      ctx.beginPath();
+      ctx.moveTo(hubCenter.x, hubCenter.y);
+      ctx.lineTo(spPt.x, spPt.y);
+      ctx.stroke();
+    }
+
+    // Royal blue shaft coupler hub + silver motor shaft
+    const hubPts = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + phase;
+      hubPts.push(proj(xFace, Math.sin(a) * R_hub, Math.cos(a) * R_hub, false));
+    }
+    fillPoly(hubPts, '#2563eb', '#60a5fa', 1.0);
+
+    const shPt = proj(xFace, 0, 0, false);
+    ctx.fillStyle = '#dce7f5';
+    ctx.beginPath();
+    ctx.arc(shPt.x, shPt.y, 2.8 * scale * shPt.s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Dual NEMA 17 stepper motors (silver caps + black stator) visible through bottom arch!
+  function drawNema17Motors() {
+    const motors = [
+      { x1: -44, x2: -6, side: -1, d: proj(-25, 0, 0, true).d },
+      { x1: 6,   x2: 44, side:  1, d: proj(25, 0, 0, true).d }
+    ];
+    motors.sort((a, b) => a.d - b.d);
+
+    motors.forEach(m => {
+      const outerX1 = m.side < 0 ? m.x1 : m.x2 - 8;
+      const outerX2 = m.side < 0 ? m.x1 + 8 : m.x2;
+      const midX1   = m.side < 0 ? m.x1 + 8 : m.x1 + 11;
+      const midX2   = m.side < 0 ? m.x2 - 11 : m.x2 - 8;
+      const innerX1 = m.side < 0 ? m.x2 - 11 : m.x1;
+      const innerX2 = m.side < 0 ? m.x2 : m.x1 + 11;
+
+      const silverCols = {
+        front: '#c8d2de', back: '#8a95a5', top: '#e2e9f2', bot: '#6f7b8a', left: '#9da9b8', right: '#aeb9c7'
+      };
+      const statorCols = {
+        front: '#1e232c', back: '#12151c', top: '#2b313d', bot: '#0c0e13', left: '#181c24', right: '#232833'
+      };
+
+      const parts = [
+        { a: outerX1, b: outerX2, c: silverCols },
+        { a: midX1,   b: midX2,   c: statorCols },
+        { a: innerX1, b: innerX2, c: silverCols }
+      ];
+      parts.forEach(pt => { pt.d = proj((pt.a + pt.b) * 0.5, 0, 0, true).d; });
+      parts.sort((a, b) => a.d - b.d);
+
+      parts.forEach(pt => {
+        drawShadedBox(pt.a, -17, -16.5, pt.b, 17, 16.5, pt.c, true, 'rgba(15,20,30,0.5)');
+      });
+    });
+  }
+
+  // Front/Back matte-black plate with iconic curved bottom arch cutout
+  function buildChassisPlatePoints(zPos) {
+    const pts = [];
+    pts.push(proj(-46, 93, zPos, true));
+    pts.push(proj(-43, 96, zPos, true));
+    pts.push(proj(43, 96, zPos, true));
+    pts.push(proj(46, 93, zPos, true));
+    pts.push(proj(46, -17, zPos, true));
+    pts.push(proj(38, -17, zPos, true));
+    const archSegs = 14;
+    for (let i = 0; i <= archSegs; i++) {
+      const t = i / archSegs;
+      const ax = 38 - t * 76;
+      const ay = -17 + Math.pow(Math.sin(t * Math.PI), 0.85) * 33;
+      pts.push(proj(ax, ay, zPos, true));
+    }
+    pts.push(proj(-46, -17, zPos, true));
+    return pts;
+  }
+
+  function drawChassisBody() {
+    const zF = 23.5, zB = -23.5;
+    const frontFacing = proj(0, 50, zF, true).d >= proj(0, 50, zB, true).d;
+
+    if (frontFacing) {
+      fillPoly(buildChassisPlatePoints(zB), '#12151c', '#232936', 0.9);
+    }
+
+    // Upper dark electronics bay
+    drawShadedBox(-44.5, 19, -22, 44.5, 94.5, 22, {
+      front: '#11141b', back: '#0d1016', top: '#1c212b', bot: '#090b10', left: '#141821', right: '#191e28'
+    }, true);
+
+    // Dual NEMA 17 stepper motors inside lower arch
+    drawNema17Motors();
+
+    // Side walls & flat top cover
+    const topPts = [
+      proj(-45, 96, zB, true), proj(45, 96, zB, true),
+      proj(45, 96, zF, true),  proj(-45, 96, zF, true)
+    ];
+    const leftPts = [
+      proj(-46, -17, zB, true), proj(-46, 93, zB, true),
+      proj(-46, 93, zF, true),  proj(-46, -17, zF, true)
+    ];
+    const rightPts = [
+      proj(46, -17, zF, true), proj(46, 93, zF, true),
+      proj(46, 93, zB, true),  proj(46, -17, zB, true)
+    ];
+
+    const shellFaces = [
+      { pts: topPts,   col: '#262b36', d: topPts.reduce((s,p)=>s+p.d,0)/4 },
+      { pts: leftPts,  col: '#171b23', d: leftPts.reduce((s,p)=>s+p.d,0)/4 },
+      { pts: rightPts, col: '#1c212c', d: rightPts.reduce((s,p)=>s+p.d,0)/4 }
+    ];
+    shellFaces.sort((a, b) => a.d - b.d);
+    shellFaces.forEach(sf => fillPoly(sf.pts, sf.col, '#323949', 0.9));
+
+    const frontPts = buildChassisPlatePoints(zF);
+    const backPts  = buildChassisPlatePoints(zB);
+
+    if (frontFacing) {
+      const g1 = proj(-46, 80, zF, true), g2 = proj(46, 10, zF, true);
+      const bodyGrad = ctx.createLinearGradient(g1.x, g1.y, g2.x, g2.y);
+      bodyGrad.addColorStop(0, '#2a2e38');
+      bodyGrad.addColorStop(0.35, '#1d2129');
+      bodyGrad.addColorStop(0.7, '#262b35');
+      bodyGrad.addColorStop(1, '#14171e');
+      fillPoly(frontPts, bodyGrad, '#3c4558', 1.1);
+
+      // Subtle vertical 3D-printed sheen lines matching real photo
+      ctx.save();
+      ctx.beginPath();
+      frontPts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.closePath();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+      ctx.lineWidth = 1 * dpr;
+      for (let lx = -42; lx <= 42; lx += 4.5) {
+        const pTop = proj(lx, 96, zF, true);
+        const pBot = proj(lx, -18, zF, true);
+        ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4 silver Phillips screws on front matte-black panel
+      drawScrew(-37, 45, zF + 0.4, 3.6);
+      drawScrew(-37, 17, zF + 0.4, 3.6);
+      drawScrew( 37, 45, zF + 0.4, 3.6);
+      drawScrew( 37, 17, zF + 0.4, 3.6);
+
+      // Iconic Royal-Blue 3D-printed OLED bezel
+      const bZ0 = zF, bZ1 = zF + 4.8;
+      drawShadedBox(-26.5, 31, bZ0, 26.5, 76, bZ1, {
+        front: '#2458ea',
+        back:  '#153499',
+        top:   '#4678ff',
+        bot:   '#143391',
+        left:  '#1b44bf',
+        right: '#2f65f5'
+      }, true, '#153491');
+
+      // Raised inner royal-blue bezel step around OLED window
+      drawShadedBox(-19.5, 36.5, bZ1, 19.5, 70.5, bZ1 + 1.5, {
+        front: '#2b61f2',
+        back:  '#1b44bf',
+        top:   '#5b89ff',
+        bot:   '#173aa6',
+        left:  '#1e4ad1',
+        right: '#356df7'
+      }, true, 'rgba(130, 175, 255, 0.35)');
+
+      // 4 silver Phillips corner screws on the blue bezel
+      drawScrew(-21.8, 71.2, bZ1 + 0.3, 2.9);
+      drawScrew( 21.8, 71.2, bZ1 + 0.3, 2.9);
+      drawScrew(-21.8, 35.8, bZ1 + 0.3, 2.9);
+      drawScrew( 21.8, 35.8, bZ1 + 0.3, 2.9);
+
+      // Recessed 0.96" OLED window + live 128x64 texture mapped in 3D perspective
+      const zScr = bZ1 + 1.65;
+      const oBL = proj(-16.2, 43.5, zScr, true);
+      const oBR = proj( 16.2, 43.5, zScr, true);
+      const oTR = proj( 16.2, 64.0, zScr, true);
+      const oTL = proj(-16.2, 64.0, zScr, true);
+
+      fillPoly([oBL, oBR, oTR, oTL], '#050b14', '#0e2466', 1.3);
+      renderOledTexture(nowMs);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(oTL.x, oTL.y); ctx.lineTo(oTR.x, oTR.y);
+      ctx.lineTo(oBR.x, oBR.y); ctx.lineTo(oBL.x, oBL.y);
+      ctx.closePath();
+      ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+
+      const ux = (oTR.x - oTL.x) / 128, uy = (oTR.y - oTL.y) / 128;
+      const vx = (oBL.x - oTL.x) / 64,  vy = (oBL.y - oTL.y) / 64;
+      ctx.transform(ux, uy, vx, vy, oTL.x, oTL.y);
+      ctx.drawImage(oledOff, 0, 0);
+      ctx.restore();
+    } else {
+      fillPoly(backPts, '#1b1f29', '#384154', 1.1);
+      drawScrew(-37, 45, zB - 0.4, 3.4);
+      drawScrew(-37, 17, zB - 0.4, 3.4);
+      drawScrew( 37, 45, zB - 0.4, 3.4);
+      drawScrew( 37, 17, zB - 0.4, 3.4);
+    }
+  }
+
+  // Painter's order: far wheel -> chassis & motors -> near wheel
+  const dLeft  = proj(-59, 0, 0, false).d;
+  const dRight = proj( 59, 0, 0, false).d;
+  if (dLeft < dRight) {
+    drawRealWheel(-1, state.wheelPhaseL);
+    drawChassisBody();
+    drawRealWheel( 1, state.wheelPhaseR);
+  } else {
+    drawRealWheel( 1, state.wheelPhaseR);
+    drawChassisBody();
+    drawRealWheel(-1, state.wheelPhaseL);
+  }
+
+  // Left & Right Pitch Arc HUD overlays
+  const lx = w * 0.13, ly = h * 0.50, arcR = 38 * dpr;
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.25)'; ctx.lineWidth = 2.5 * dpr;
+  ctx.beginPath(); ctx.arc(lx, ly, arcR, Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
+  const pAng = Math.PI + (pitchDeg / 45) * 0.5;
+  ctx.strokeStyle = state.fallen ? '#ff3b5c' : '#00e5ff'; ctx.lineWidth = 3 * dpr;
+  ctx.beginPath(); ctx.arc(lx, ly, arcR, Math.min(Math.PI, pAng), Math.max(Math.PI, pAng)); ctx.stroke();
+
+  ctx.fillStyle = '#eaf2ff'; ctx.font = `800 ${13 * dpr}px ${getComputedStyle(document.body).getPropertyValue('--mono')}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(`${pitchDeg >= 0 ? '+' : ''}${pitchDeg.toFixed(1)}°`, w * 0.035, h * 0.46);
+  ctx.fillStyle = '#7f94ba'; ctx.font = `600 ${9.5 * dpr}px sans-serif`;
+  ctx.fillText('PITCH ERR', w * 0.035, h * 0.55);
+
+  ctx.fillStyle = '#00e5ff'; ctx.font = `800 ${12 * dpr}px monospace`;
+  ctx.textAlign = 'right';
+  ctx.fillText(`ABS ${state.angle.toFixed(1)}°`, w * 0.965, h * 0.46);
+  ctx.fillStyle = '#7f94ba'; ctx.font = `600 ${9.5 * dpr}px sans-serif`;
+  ctx.fillText(`OFF ${state.offset.toFixed(2)}°`, w * 0.965, h * 0.55);
+}
+
+// 2. Speedometer Arc Gauge
+function drawSpeedGauge() {
+  const c = document.getElementById('speedGaugeCanvas');
+  resizeCanvas(c);
+  if (!c.width) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height, dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.68, R = Math.min(w * 0.36, h * 0.54);
+  const startA = Math.PI * 0.80, endA = Math.PI * 2.20;
+
+  // Track
+  ctx.strokeStyle = '#1b2b4d'; ctx.lineWidth = 10 * dpr; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, R, startA, endA); ctx.stroke();
+
+  // Active arc
+  const spdAbs = Math.abs(state.speed || 0);
+  const frac = Math.min(1, spdAbs / Math.max(500, state.maxSpeed));
+  const grad = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
+  grad.addColorStop(0, '#00e676'); grad.addColorStop(0.55, '#00e5ff'); grad.addColorStop(1, '#ff3b5c');
+  ctx.strokeStyle = grad;
+  ctx.beginPath(); ctx.arc(cx, cy, R, startA, startA + (endA - startA) * frac); ctx.stroke();
+
+  // Needle
+  const na = startA + (endA - startA) * frac;
+  ctx.strokeStyle = '#eaf2ff'; ctx.lineWidth = 2.2 * dpr;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(na) * (R - 12 * dpr), cy + Math.sin(na) * (R - 12 * dpr));
+  ctx.stroke();
+
+  ctx.fillStyle = '#00e5ff';
+  ctx.beginPath(); ctx.arc(cx, cy, 4 * dpr, 0, Math.PI * 2); ctx.fill();
+
+  // Text
+  ctx.fillStyle = '#eaf2ff'; ctx.textAlign = 'center';
+  ctx.font = `900 ${15 * dpr}px monospace`;
+  ctx.fillText(`${Math.round(spdAbs)} st/s`, cx, cy + 19 * dpr);
+
+  const dir = state.speed > 15 ? 'FORWARD' : (state.speed < -15 ? 'REVERSE' : 'STOPPED');
+  ctx.fillStyle = dir === 'STOPPED' ? '#7f94ba' : (dir === 'FORWARD' ? '#00e676' : '#ffca28');
+  ctx.font = `800 ${10 * dpr}px monospace`;
+  ctx.fillText('DIR: ' + dir, cx, cy + 32 * dpr);
+}
+
+// 3. Multi-channel Glowing Oscilloscope
+function drawScope() {
+  const c = document.getElementById('scopeCanvas');
+  resizeCanvas(c);
+  if (!c.width) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height, dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(74, 114, 184, 0.14)'; ctx.lineWidth = 1 * dpr;
+  for (let i = 1; i < 6; i++) {
+    const x = (i / 6) * w;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let j = 1; j < 4; j++) {
+    const y = (j / 4) * h;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  // Zero line
+  ctx.strokeStyle = 'rgba(179, 136, 255, 0.35)';
+  ctx.setLineDash([4 * dpr, 4 * dpr]);
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const n = scopeData.ang.length;
+  if (n < 2) return;
+
+  function plot(arr, maxV, color, dashed = false) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.9 * dpr;
+    if (dashed) ctx.setLineDash([4 * dpr, 3 * dpr]);
+    ctx.shadowColor = color; ctx.shadowBlur = 6 * dpr;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = (i / Math.max(1, SCOPE_MAX - 1)) * w;
+      const y = h / 2 - Math.max(-1, Math.min(1, arr[i] / maxV)) * (h * 0.44);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  plot(scopeData.pos, 450, '#00e676');
+  plot(scopeData.spd, Math.max(1000, state.maxSpeed), '#ffca28');
+  plot(scopeData.tgt, 15, '#b388ff', true);
+  plot(scopeData.ang, 15, '#00e5ff');
+}
+
+// 4. High-Tech Radar Joystick 360°
+function drawRadarJoystick() {
+  const c = radarCanvas;
+  resizeCanvas(c);
+  if (!c.width) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height, dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2;
+  const outerR = Math.min(w, h) * 0.39;
+
+  // Radial background glow
+  const bg = ctx.createRadialGradient(cx, cy, 4 * dpr, cx, cy, outerR);
+  bg.addColorStop(0, 'rgba(0, 229, 255, 0.14)');
+  bg.addColorStop(0.7, 'rgba(14, 24, 46, 0.85)');
+  bg.addColorStop(1, 'rgba(9, 15, 30, 0.95)');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(cx, cy, outerR, 0, Math.PI * 2); ctx.fill();
+
+  // Concentric rings
+  [1, 0.72, 0.44].forEach((f, idx) => {
+    ctx.strokeStyle = idx === 0 ? 'rgba(0, 229, 255, 0.5)' : 'rgba(110, 150, 215, 0.22)';
+    ctx.lineWidth = (idx === 0 ? 1.8 : 1) * dpr;
+    ctx.beginPath(); ctx.arc(cx, cy, outerR * f, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // Crosshairs & degree ticks
+  ctx.strokeStyle = 'rgba(110, 150, 215, 0.2)'; ctx.lineWidth = 1 * dpr;
+  ctx.beginPath();
+  ctx.moveTo(cx - outerR, cy); ctx.lineTo(cx + outerR, cy);
+  ctx.moveTo(cx, cy - outerR); ctx.lineTo(cx, cy + outerR);
+  ctx.stroke();
+
+  ctx.font = `600 ${9.5 * dpr}px monospace`;
+  ctx.fillStyle = '#7f94ba'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let deg = 0; deg < 360; deg += 30) {
+    const a = (deg - 90) * Math.PI / 180;
+    const x1 = cx + Math.cos(a) * (outerR - 4 * dpr);
+    const y1 = cy + Math.sin(a) * (outerR - 4 * dpr);
+    const x2 = cx + Math.cos(a) * (outerR + 4 * dpr);
+    const y2 = cy + Math.sin(a) * (outerR + 4 * dpr);
+    ctx.strokeStyle = 'rgba(0,229,255,0.4)';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (deg % 90 !== 0) {
+      ctx.fillText(String(deg), cx + Math.cos(a) * (outerR + 14 * dpr), cy + Math.sin(a) * (outerR + 14 * dpr));
+    }
+  }
+
+  // Cardinal labels
+  ctx.fillStyle = '#cfe4ff'; ctx.font = `800 ${10.5 * dpr}px sans-serif`;
+  ctx.fillText('TIẾN (W)', cx, cy - outerR - 14 * dpr);
+  ctx.fillText('LÙI (S)',  cx, cy + outerR + 14 * dpr);
+  ctx.fillText('A', cx - outerR - 14 * dpr, cy);
+  ctx.fillText('D', cx + outerR + 14 * dpr, cy);
+
+  // Knob vector + glowing beam cone
+  const maxTravel = outerR * 0.88;
+  const kx = cx + joyX * maxTravel;
+  const ky = cy - joyY * maxTravel;
+  const mag = Math.hypot(joyX, joyY);
+
+  if (mag > 0.05) {
+    const beamGrad = ctx.createLinearGradient(cx, cy, kx, ky);
+    beamGrad.addColorStop(0, 'rgba(0, 229, 255, 0.05)');
+    beamGrad.addColorStop(1, 'rgba(0, 229, 255, 0.42)');
+    ctx.strokeStyle = beamGrad; ctx.lineWidth = 18 * dpr; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(kx, ky); ctx.stroke();
+  }
+
+  // Knob sphere
+  const kr = 23 * dpr;
+  ctx.save();
+  ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = (joyActive ? 22 : 12) * dpr;
+  const kg = ctx.createRadialGradient(kx - 6 * dpr, ky - 6 * dpr, 3 * dpr, kx, ky, kr);
+  kg.addColorStop(0, '#9cf8ff');
+  kg.addColorStop(0.5, '#00b0ff');
+  kg.addColorStop(1, '#1e40af');
+  ctx.fillStyle = kg;
+  ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#e0fbff'; ctx.lineWidth = 2.4 * dpr; ctx.stroke();
+  ctx.restore();
+}
+
+// ===================== MAIN 60FPS ANIMATION LOOP =====================
+let lastFrameMs = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastFrameMs) / 1000);
+  lastFrameMs = now;
+  stepDemoPhysics(dt);
+  draw3DRobot(dt, now);
+  drawSpeedGauge();
+  drawScope();
+  drawRadarJoystick();
+  requestAnimationFrame(animate);
+}
+
+// Footer stats updater (1Hz)
+setInterval(() => {
+  document.getElementById('stPackets').textContent = pktTotal.toLocaleString('en-US');
+  document.getElementById('stRate').textContent = pktWindowCount + ' pkt/s';
+  pktWindowCount = 0;
+  if ((bleConnected || demoMode) && connectStartMs > 0) {
+    const sec = Math.floor((Date.now() - connectStartMs) / 1000);
+    const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    document.getElementById('stUptime').textContent = `${hh}:${mm}:${ss}`;
+  }
+}, 1000);
+
+window.addEventListener('resize', resizeAllCanvases);
+
+// Init
+buildControls();
+updateConnRibbon();
+resizeAllCanvases();
+addLog('SYS', hasAndroidBle()
+  ? 'SKUN LQR Studio Pro v2.5.1 APK Ready — Native Android BLE + APEX 3D'
+  : 'SKUN LQR Studio Pro v2.5.1 Web Ready — Web Bluetooth + APEX 3D');
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
